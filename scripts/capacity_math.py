@@ -10,6 +10,8 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import os
+import signal
 
 PROD_BATCH_DAY = 10_000_000
 PROD_ONLINE_DAY = 300_000
@@ -70,4 +72,9 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # não estourar traceback quando a saída for canalizada para head/tail
+    signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    try:
+        raise SystemExit(main())
+    except BrokenPipeError:
+        os._exit(0)
