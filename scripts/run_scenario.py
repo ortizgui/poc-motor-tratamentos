@@ -175,17 +175,27 @@ def run(scenario: str, batch_n: int, online_n: int, online_window_s: float,
     print(f"[{scenario}] reconciliado: {done}/{expected} (pendentes: {pending}) em {t_done - t_start:.1f}s")
 
     # ---- latências por registro ----
-    batch_lat, online_lat = [], []
+    batch_lat, online_lat, online_lat_sat = [], [], []
+    t_batch_done_ms = 0.0
     with psycopg2.connect(DSN) as c, c.cursor() as cur:
         cur.execute("SELECT event_id::text, lane, (extract(epoch from committed_at)*1000)::float8"
                     " FROM treatment_result WHERE run_id = %s", (run_id,))
-        for eid, lane, ms in cur.fetchall():
-            ms = float(ms)
+        rows = [(e, l, float(m)) for e, l, m in cur.fetchall()]
+        batch_ends = [m for _, l, m in rows if l == "batch"]
+        t_batch_done_ms = max(batch_ends) if batch_ends else 0.0
+
+        for eid, lane, ms in rows:
             t0 = online_sent_at.get(eid) or sent_at.get(eid)
             if t0 is None:
                 continue
             lat = ms - t0 * 1000
-            (online_lat if lane == "online" else batch_lat).append(lat)
+            if lane == "online":
+                online_lat.append(lat)
+                # só conta como "sob saturação" quem foi enviado antes do batch terminar
+                if t_batch_done_ms and t0 * 1000 <= t_batch_done_ms:
+                    online_lat_sat.append(lat)
+            else:
+                batch_lat.append(lat)
 
         cur.execute("SELECT treatment_code, status, count(*) FROM treatment_result"
                     " WHERE run_id = %s GROUP BY 1,2 ORDER BY 1,2", (run_id,))
@@ -198,8 +208,17 @@ def run(scenario: str, batch_n: int, online_n: int, online_window_s: float,
         outbox_pending = cur.fetchone()[0]
 
     done = len(batch_lat) + len(online_lat)
+    batch_completed_s = round(t_batch_done_ms / 1000 - t_start, 2) if t_batch_done_ms else None
     result = {
         "scenario": scenario,
+        "batch_completed_s": batch_completed_s,
+        "online_under_saturation": {
+            "n": len(online_lat_sat),
+            "p50": round(pct(online_lat_sat, 50), 1),
+            "p95": round(pct(online_lat_sat, 95), 1),
+            "p99": round(pct(online_lat_sat, 99), 1),
+            "max": round(max(online_lat_sat or [0]), 1),
+        },
         "run_id": run_id,
         "seed": seed,
         "batch_published": batch_sent,
@@ -212,7 +231,8 @@ def run(scenario: str, batch_n: int, online_n: int, online_window_s: float,
                     "total": round(t_done - t_start, 2)},
         "throughput": {
             "records_total_per_s": round(expected / max(0.001, t_done - t_start), 1),
-            "batch_per_s_processing": round(batch_sent / max(0.001, t_done - t_start), 1),
+            "batch_per_s_processing": round(
+                batch_sent / max(0.001, (batch_completed_s or (t_done - t_start))), 1),
             "online_per_s": round(len(online_sent_at) / max(0.001, t_sent_all - t_start), 2),
         },
         "latency_ms": {
@@ -227,7 +247,8 @@ def run(scenario: str, batch_n: int, online_n: int, online_window_s: float,
     }
 
     print(json.dumps({k: result[k] for k in
-                      ("reconciled", "expected", "missing", "throughput", "latency_ms")}, indent=2))
+                      ("reconciled", "expected", "missing", "batch_completed_s",
+                       "throughput", "latency_ms", "online_under_saturation")}, indent=2))
 
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)
@@ -242,6 +263,8 @@ SCENARIOS = {
     "S0": dict(batch_n=9_700, online_n=300, online_window_s=180),
     "S1": dict(batch_n=97_000, online_n=0, online_window_s=0),
     "S3": dict(batch_n=97_000, online_n=3_000, online_window_s=240),
+    # S3-denso: lote grande o bastante para saturar enquanto a rampa online acontece
+    "S3D": dict(batch_n=200_000, online_n=3_000, online_window_s=60),
 }
 
 if __name__ == "__main__":
@@ -251,6 +274,6 @@ if __name__ == "__main__":
     ap.add_argument("--out")
     a = ap.parse_args()
     cfg = SCENARIOS[a.scenario]
-    seed = a.seed if a.seed is not None else {"S0": 40, "S1": 41, "S3": 43}[a.scenario]
+    seed = a.seed if a.seed is not None else {"S0": 40, "S1": 41, "S3": 43, "S3D": 44}[a.scenario]
     r = run(a.scenario, cfg["batch_n"], cfg["online_n"], cfg["online_window_s"], seed, a.out)
     raise SystemExit(0 if r["missing"] == 0 else 1)
