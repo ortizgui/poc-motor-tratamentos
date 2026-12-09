@@ -48,3 +48,28 @@ evidência: docs/evidencias/f4/s0.json
   }
 }
 evidência: docs/evidencias/f4/s1.json
+[S3] batch publicado: 97000 registros em 485 envelopes (2.0s)
+[S3] online: 3000 registros; aguardando reconciliação de 100000...
+[S3] reconciliado: 100000/100000 (pendentes: 0) em 259.4s
+{
+  "reconciled": 100000,
+  "expected": 100000,
+  "missing": 0,
+  "throughput": {
+    "records_total_per_s": 385.5,
+    "batch_per_s_processing": 373.9,
+    "online_per_s": 11.66
+  },
+  "latency_ms": {
+    "batch_p50": 5972.9,
+    "batch_p95": 13274.2,
+    "batch_p99": 14075.3,
+    "batch_max": 14409.4,
+    "online_p50": 168.4,
+    "online_p95": 257.4,
+    "online_p99": 420.2,
+    "online_max": 1575.6,
+    "api_publish_p95": 7.6
+  }
+}
+evidência: docs/evidencias/f4/s3.json
