@@ -49,6 +49,18 @@ mt_run python scripts/smoke_emulator.py                                        #
 | Só a lane online sobe | `AddHostedService` deduplica por tipo | registro via `AddSingleton<IHostedService>` |
 | Backlog vira `unrouted` no restart | lane consumia antes do catálogo | lane espera `catalog.Version >= 0` |
 
+## Depois de o ambiente reiniciar
+
+O ministack guarda as filas **em memória**. Se o daemon/containers reiniciarem:
+
+1. `make db-init` — schema é reaplicável (idempotente) e o Postgres mantém os dados no volume.
+2. `make queues` — as 22 filas precisam ser recriadas.
+3. **Recreie motor, api e workers** (`up -d --force-recreate ...`). O motor e os workers resolvem a
+   URL da fila **uma vez, no start**: se subiram antes das filas existirem, o consumer registra
+   "lane ignorada" e nunca volta a consumir. Não há re-descoberta automática.
+
+Sintoma clássico: containers `Up`, filas com backlog, `treatment_result` sem crescer.
+
 ## Limpeza
 
 ```bash

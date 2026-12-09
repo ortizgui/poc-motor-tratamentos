@@ -18,8 +18,8 @@ versionado, execução desacoplada por handler × lane e medição de capacidade
 | F1 — gate de escrita | **PASS** — `copy_merge` 3.728 rows/s vs 750/s nominais | `docs/evidencias/f1/` |
 | F2 — motor único (classificação, outbox, relay) | **PASS** — 1.000/1.000 decisões, paridade entre lanes | `docs/evidencias/f2/` |
 | F3 — workers, inbox, idempotência | **PASS** — 168/168, replay idempotente, agregado conferido | `docs/evidencias/f3/` |
-| F4 — prioridade e topologias | NOT RUN | — |
-| F5 — carga plena e relatório | NOT RUN | — |
+| F4 — prioridade e topologias | **PASS** — S5, T3 e S9 (T1 não executado: parar containers exige consentimento) | `docs/evidencias/f5/` |
+| F5 — carga plena e relatório | **PASS** — S0/S1/S3/S3D + `docs/relatorio-final.md` | `docs/evidencias/f4/` |
 
 Detalhe de cada critério de aceite em [`docs/resultados.md`](docs/resultados.md).
 Decisões e procedimento como issue: [ADR-001](https://github.com/ortizgui/motor-tratamentos/issues/1) ·

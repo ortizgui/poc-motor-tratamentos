@@ -43,3 +43,231 @@
 }
 evidência: docs/evidencias/f5/s3d.json
 Error response from daemon: Could not find the file /work/docs/evidencias/f5/S3D.json in container mt-tools
+== S10: T3 (workers online dedicados) sob saturação (S3D)
+ Container mt-worker-map Stopping 
+ Container mt-worker-aggregate Stopping 
+ Container mt-worker-enrich Stopping 
+ Container mt-worker-validate Stopping 
+ Container mt-worker-dedupe Stopping 
+ Container mt-worker-map Stopped 
+ Container mt-worker-dedupe Stopped 
+ Container mt-worker-validate Stopped 
+ Container mt-worker-enrich Stopped 
+ Container mt-worker-aggregate Stopped 
+ Container mt-postgres Running 
+ Container mt-tools Running 
+ Container mt-api Running 
+ Container mt-motor Running 
+ Container mt-ministack Running 
+ Container mt-o-validate Creating 
+ Container mt-b-aggregate Creating 
+ Container mt-b-dedupe Creating 
+ Container mt-b-enrich Creating 
+ Container mt-o-enrich Creating 
+ Container mt-b-validate Creating 
+ Container mt-o-map Creating 
+ Container mt-o-dedupe Creating 
+ Container mt-b-map Creating 
+ Container mt-o-validate Created 
+ Container mt-b-validate Created 
+ Container mt-o-enrich Created 
+ Container mt-b-dedupe Created 
+ Container mt-b-enrich Created 
+ Container mt-o-dedupe Created 
+ Container mt-b-aggregate Created 
+ Container mt-o-map Created 
+ Container mt-b-map Created 
+ Container mt-ministack Waiting 
+ Container mt-postgres Waiting 
+ Container mt-ministack Healthy 
+ Container mt-postgres Healthy 
+ Container mt-worker-validate Starting 
+ Container mt-worker-aggregate Starting 
+ Container mt-o-map Starting 
+ Container mt-worker-dedupe Starting 
+ Container mt-worker-enrich Starting 
+ Container mt-worker-map Starting 
+ Container mt-o-dedupe Starting 
+ Container mt-o-enrich Starting 
+ Container mt-b-aggregate Starting 
+ Container mt-b-dedupe Starting 
+ Container mt-b-enrich Starting 
+ Container mt-b-map Starting 
+ Container mt-b-validate Starting 
+ Container mt-o-validate Starting 
+ Container mt-worker-validate Started 
+ Container mt-worker-aggregate Started 
+ Container mt-o-map Started 
+ Container mt-worker-dedupe Started 
+ Container mt-worker-enrich Started 
+ Container mt-worker-map Started 
+ Container mt-o-dedupe Started 
+ Container mt-o-enrich Started 
+ Container mt-b-aggregate Started 
+ Container mt-b-dedupe Started 
+ Container mt-b-enrich Started 
+ Container mt-b-map Started 
+ Container mt-b-validate Started 
+ Container mt-o-validate Started 
+[S3D] batch publicado: 200000 registros em 1000 envelopes (6.4s)
+[S3D] online: 3000 registros; aguardando reconciliação de 203000...
+[S3D] reconciliado: 203000/203000 (pendentes: 0) em 76.3s
+{
+  "reconciled": 203000,
+  "expected": 203000,
+  "missing": 0,
+  "batch_completed_s": 37.67,
+  "throughput": {
+    "records_total_per_s": 2662.2,
+    "batch_per_s_processing": 5309.3,
+    "online_per_s": 40.44
+  },
+  "latency_ms": {
+    "batch_p50": 16888.0,
+    "batch_p95": 29597.0,
+    "batch_p99": 31069.0,
+    "batch_max": 31296.0,
+    "online_p50": 203.0,
+    "online_p95": 734.1,
+    "online_p99": 957.7,
+    "online_max": 1247.5,
+    "api_publish_p95": 4.4
+  },
+  "online_under_saturation": {
+    "n": 1027,
+    "p50": 254.0,
+    "p95": 908.5,
+    "p99": 1094.2,
+    "max": 1247.5
+  }
+}
+evidência: docs/evidencias/f5/s3d.json
+== restaurando T2
+ Container mt-tools Stopping 
+ Container mt-o-dedupe Stopping 
+ Container mt-api Stopping 
+ Container mt-b-map Stopping 
+ Container mt-b-enrich Stopping 
+ Container mt-worker-dedupe Stopping 
+ Container mt-b-aggregate Stopping 
+ Container mt-o-validate Stopping 
+ Container mt-b-dedupe Stopping 
+ Container mt-o-map Stopping 
+ Container mt-worker-enrich Stopping 
+ Container mt-worker-aggregate Stopping 
+ Container mt-b-validate Stopping 
+ Container mt-worker-validate Stopping 
+ Container mt-motor Stopping 
+ Container mt-worker-map Stopping 
+ Container mt-o-enrich Stopping 
+ Container mt-b-validate Stopped 
+ Container mt-worker-enrich Stopped 
+ Container mt-o-map Stopped 
+ Container mt-b-aggregate Stopped 
+ Container mt-motor Stopped 
+ Container mt-worker-aggregate Stopped 
+ Container mt-b-dedupe Stopped 
+ Container mt-o-dedupe Stopped 
+ Container mt-worker-dedupe Stopped 
+ Container mt-worker-map Stopped 
+ Container mt-b-enrich Stopped 
+ Container mt-o-enrich Stopped 
+ Container mt-b-map Stopped 
+ Container mt-o-validate Stopped 
+ Container mt-worker-validate Stopped 
+ Container mt-api Stopped 
+ Container mt-tools Stopped 
+ Container mt-ministack Stopping 
+ Container mt-postgres Stopping 
+ Container mt-ministack Stopped 
+ Container mt-postgres Stopped 
+time="2026-12-09T03:00:18Z" level=warning msg="Found orphan containers (mt-b-map, mt-b-aggregate, mt-o-dedupe, mt-b-enrich, mt-o-map, mt-b-dedupe, mt-o-enrich, mt-o-validate, mt-b-validate) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container mt-ministack Starting 
+ Container mt-postgres Starting 
+ Container mt-ministack Started 
+ Container mt-ministack Waiting 
+ Container mt-postgres Started 
+ Container mt-postgres Waiting 
+ Container mt-ministack Healthy 
+ Container mt-postgres Healthy 
+ Container mt-worker-validate Starting 
+ Container mt-worker-aggregate Starting 
+ Container mt-worker-dedupe Starting 
+ Container mt-worker-enrich Starting 
+ Container mt-worker-map Starting 
+ Container mt-worker-validate Started 
+ Container mt-worker-aggregate Started 
+ Container mt-worker-dedupe Started 
+ Container mt-worker-enrich Started 
+ Container mt-worker-map Started 
+== S9: T1 (um processo com todos os handlers) em S1
+ Container mt-worker-validate Stopping 
+ Container mt-worker-dedupe Stopping 
+ Container mt-worker-enrich Stopping 
+ Container mt-worker-map Stopping 
+ Container mt-worker-aggregate Stopping 
+ Container mt-worker-validate Stopped 
+ Container mt-worker-aggregate Stopped 
+ Container mt-worker-enrich Stopped 
+ Container mt-worker-map Stopped 
+ Container mt-worker-dedupe Stopped 
+time="2026-12-09T03:00:33Z" level=warning msg="buildx Docker CLI plugin not found: falling back to the classic builder. BuildKit-only build features (multi-arch, secrets, ssh, additional contexts, ...) will not be available"
+ Image motor-tratamentos-worker-all Building 
+ Image motor-tratamentos-worker-all Building 
+Sending build context to Docker daemon  74.11kB
+Step 1/14 : FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+ ---> 2fa828c68761
+Step 2/14 : WORKDIR /src
+ ---> Using cache
+ ---> c5633ef5ea00
+Step 3/14 : COPY src/Workers/Workers.csproj src/Workers/
+ ---> Using cache
+ ---> e45593d22afb
+Step 4/14 : RUN dotnet restore src/Workers/Workers.csproj
+ ---> Using cache
+ ---> d06bd02eb5be
+Step 5/14 : COPY src/Workers/ src/Workers/
+ ---> Using cache
+ ---> 2977f71c349c
+Step 6/14 : RUN dotnet publish src/Workers/Workers.csproj -c Release -o /app /p:UseAppHost=false
+ ---> Using cache
+ ---> e0ddb1a05061
+Step 7/14 : FROM mcr.microsoft.com/dotnet/runtime:10.0
+ ---> 8a153b5889d7
+Step 8/14 : WORKDIR /app
+ ---> Using cache
+ ---> cc3e97779f43
+Step 9/14 : COPY --from=build /app .
+ ---> Using cache
+ ---> f5fc170fbb8b
+Step 10/14 : ENV DOTNET_gcServer=0
+ ---> Using cache
+ ---> 12263db64853
+Step 11/14 : ENV DOTNET_GCHeapHardLimitPercent=0x4B
+ ---> Using cache
+ ---> cb4488876036
+Step 12/14 : EXPOSE 9464
+ ---> Using cache
+ ---> 02690476d2bd
+Step 13/14 : ENTRYPOINT ["dotnet", "Workers.dll"]
+ ---> Using cache
+ ---> 12010e55225e
+Step 14/14 : LABEL com.docker.compose.image.builder=classic
+ ---> Using cache
+ ---> 30a4db126cf8
+Successfully built 30a4db126cf8
+Successfully tagged motor-tratamentos-worker-all:latest
+ Image motor-tratamentos-worker-all Built 
+ Image motor-tratamentos-worker-all Built 
+time="2026-12-09T03:00:34Z" level=warning msg="Found orphan containers (mt-b-map, mt-b-aggregate, mt-o-dedupe, mt-b-enrich, mt-o-map, mt-b-dedupe, mt-o-enrich, mt-o-validate, mt-b-validate) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container mt-ministack Running 
+ Container mt-postgres Running 
+ Container mt-worker-all Creating 
+ Container mt-worker-all Created 
+ Container mt-ministack Waiting 
+ Container mt-postgres Waiting 
+ Container mt-postgres Healthy 
+ Container mt-ministack Healthy 
+ Container mt-worker-all Starting 
+ Container mt-worker-all Started 
+Error response from daemon: container f1c84775f8fe3375c41fd0ba24775245774e32975897f03078ed9a2b9f2150b8 is not running
