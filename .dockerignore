@@ -1,0 +1,10 @@
+.git
+docs/evidencias
+data
+reports
+**/bin
+**/obj
+.venv
+__pycache__
+*.parquet
+*.csv

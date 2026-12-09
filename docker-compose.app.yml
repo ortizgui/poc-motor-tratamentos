@@ -35,11 +35,21 @@ services:
       dockerfile: src/Motor/Dockerfile
     container_name: mt-motor
     env_file: [.env]
+    environment:
+      PGDSN: postgresql://${POSTGRES_USER:-motor}:${POSTGRES_PASSWORD:-motor}@postgres:5432/${POSTGRES_DB:-motor}
+      AWS_ENDPOINT_URL: http://ministack:4566
+      ONLINE_PROCESSORS: "${ONLINE_PROCESSORS:-4}"
+      BATCH_PROCESSORS: "${BATCH_PROCESSORS:-2}"
+      CHANNEL_CAPACITY_ONLINE: "256"
+      CHANNEL_CAPACITY_BATCH: "128"
+      METRICS_PORT: "9464"
+      CATALOG_REFRESH_MS: "2000"
+    ports: ["9464:9464"]
     depends_on:
       postgres: {condition: service_healthy}
       ministack: {condition: service_healthy}
-    mem_limit: 192m
-    memswap_limit: 192m
+    mem_limit: 256m
+    memswap_limit: 256m
 
   # T2: um processo por handler, as duas lanes dentro (pools/limites internos por lane).
   worker-map:

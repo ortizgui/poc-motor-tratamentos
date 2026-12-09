@@ -11,7 +11,7 @@ Estado inicial: **NOT RUN** — nada executado ainda.
 | AC5 | idempotência vs oráculo (hash canônico) | NOT RUN | — |
 | AC6 | CPU/mem/conexões/locks/WAL | NOT RUN | — |
 | AC7 | snapshot ≤ 5 s, versão preservada, rollback | NOT RUN | — |
-| AC8 | 3 rodadas, mediana, amplitude | NOT RUN | — |
+| AC8 | 3 rodadas, mediana, amplitude | **PASS no gate F1** (3 por tamanho) | `evidencias/f1/bench_write.csv` |
 | AC9 | batch ≥ 210/s sob concorrência | NOT RUN | — |
 | AC10 | falha isolada não para os outros | NOT RUN | — |
 | AC11 | T1/T2/T3 com orçamento equivalente | NOT RUN | — |
@@ -20,7 +20,7 @@ Estado inicial: **NOT RUN** — nada executado ainda.
 | AC14 | seis tempos com quantis | NOT RUN | — |
 | AC15 | série por minuto sem buracos | NOT RUN | — |
 | AC16 | redrive sem efeito duplicado | NOT RUN | — |
-| AC17 | gates antes de carga plena | NOT RUN | — |
+| AC17 | gates antes de carga plena | **PASS (F0+F1)** | `evidencias/f0/report.md`, `evidencias/f1/report.md` |
 | AC18 | motor único, paridade de regra entre lanes | NOT RUN | — |
 | AC19 | goodput por lane/handler/estágio | NOT RUN | — |
 | AC20 | 750/s nominais + SLA online | NOT RUN | — |

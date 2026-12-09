@@ -1,0 +1,39 @@
+batch=2000 rounds=3 sizes=[10000, 100000, 300000] strategies=['naive_tx', 'copy_merge', 'copy_direct']
+  10000 naive_tx     r1   10000 rows    3.91s    2557.6 rows/s wal=   19.9 MB
+  10000 naive_tx     r2   10000 rows    3.51s    2845.9 rows/s wal=   19.9 MB
+  10000 naive_tx     r3   10000 rows    4.31s    2319.8 rows/s wal=   19.9 MB
+  10000 copy_merge   r1   10000 rows    2.88s    3470.3 rows/s wal=   21.6 MB
+  10000 copy_merge   r2   10000 rows    2.62s    3816.0 rows/s wal=   21.6 MB
+  10000 copy_merge   r3   10000 rows    3.32s    3010.1 rows/s wal=   21.6 MB
+  10000 copy_direct  r1   10000 rows    0.76s   13131.9 rows/s wal=    7.2 MB
+  10000 copy_direct  r2   10000 rows    0.82s   12193.3 rows/s wal=    7.2 MB
+  10000 copy_direct  r3   10000 rows    1.29s    7777.8 rows/s wal=    7.2 MB
+ 100000 naive_tx     r1  100000 rows   44.61s    2241.5 rows/s wal=  199.4 MB
+ 100000 naive_tx     r2  100000 rows   46.02s    2172.9 rows/s wal=  199.1 MB
+ 100000 naive_tx     r3  100000 rows   41.29s    2421.9 rows/s wal=  199.4 MB
+ 100000 copy_merge   r1  100000 rows   32.29s    3096.9 rows/s wal=  216.0 MB
+ 100000 copy_merge   r2  100000 rows   32.76s    3052.9 rows/s wal=  269.0 MB
+ 100000 copy_merge   r3  100000 rows   30.84s    3242.9 rows/s wal=  215.9 MB
+ 100000 copy_direct  r1  100000 rows   10.07s    9934.9 rows/s wal=   71.4 MB
+ 100000 copy_direct  r2  100000 rows    9.67s   10337.5 rows/s wal=   72.0 MB
+ 100000 copy_direct  r3  100000 rows   10.98s    9110.2 rows/s wal=   71.4 MB
+ 300000 naive_tx     r1  300000 rows  135.14s    2220.0 rows/s wal=  767.9 MB
+ 300000 naive_tx     r2  300000 rows  122.91s    2440.8 rows/s wal=  596.9 MB
+ 300000 naive_tx     r3  300000 rows  122.57s    2447.5 rows/s wal=  633.6 MB
+ 300000 copy_merge   r1  300000 rows   80.22s    3739.9 rows/s wal=  681.9 MB
+ 300000 copy_merge   r2  300000 rows   80.47s    3728.0 rows/s wal=  652.5 MB
+ 300000 copy_merge   r3  300000 rows   84.63s    3545.0 rows/s wal=  726.8 MB
+ 300000 copy_direct  r1  300000 rows   23.72s   12648.8 rows/s wal=  216.0 MB
+ 300000 copy_direct  r2  300000 rows   23.68s   12669.9 rows/s wal=  214.8 MB
+ 300000 copy_direct  r3  300000 rows   23.63s   12693.9 rows/s wal=  214.8 MB
+
+== mediana por estratégia
+  10000 naive_tx     mediana    2557.6 rows/s (n=3)
+  10000 copy_merge   mediana    3470.3 rows/s (n=3)
+  10000 copy_direct  mediana   12193.3 rows/s (n=3)
+ 100000 naive_tx     mediana    2241.5 rows/s (n=3)
+ 100000 copy_merge   mediana    3096.9 rows/s (n=3)
+ 100000 copy_direct  mediana    9934.9 rows/s (n=3)
+ 300000 naive_tx     mediana    2440.8 rows/s (n=3)
+ 300000 copy_merge   mediana    3728.0 rows/s (n=3)
+ 300000 copy_direct  mediana   12669.9 rows/s (n=3)
