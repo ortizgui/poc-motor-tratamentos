@@ -1,0 +1,45 @@
+== S5: motor sem reserva (1 online / 5 batch) sob saturação (S3D)
+ Container mt-postgres Running 
+ Container mt-ministack Running 
+ Container mt-motor Recreate 
+ Container mt-motor Recreated 
+ Container mt-ministack Waiting 
+ Container mt-postgres Waiting 
+ Container mt-ministack Healthy 
+ Container mt-postgres Healthy 
+ Container mt-motor Starting 
+ Container mt-motor Started 
+[S3D] batch publicado: 200000 registros em 1000 envelopes (4.1s)
+[S3D] online: 3000 registros; aguardando reconciliação de 203000...
+[S3D] reconciliado: 203000/203000 (pendentes: 0) em 74.4s
+{
+  "reconciled": 203000,
+  "expected": 203000,
+  "missing": 0,
+  "batch_completed_s": 52.14,
+  "throughput": {
+    "records_total_per_s": 2728.2,
+    "batch_per_s_processing": 3835.8,
+    "online_per_s": 41.47
+  },
+  "latency_ms": {
+    "batch_p50": 22930.4,
+    "batch_p95": 44008.8,
+    "batch_p99": 47385.6,
+    "batch_max": 48080.8,
+    "online_p50": 499.4,
+    "online_p95": 3463.6,
+    "online_p99": 3948.7,
+    "online_max": 4172.8,
+    "api_publish_p95": 4.7
+  },
+  "online_under_saturation": {
+    "n": 1702,
+    "p50": 1155.7,
+    "p95": 3737.2,
+    "p99": 4002.8,
+    "max": 4172.8
+  }
+}
+evidência: docs/evidencias/f5/s3d.json
+Error response from daemon: Could not find the file /work/docs/evidencias/f5/S3D.json in container mt-tools

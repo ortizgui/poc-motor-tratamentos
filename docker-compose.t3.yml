@@ -1,0 +1,57 @@
+# T3 — compute separado por lane: workers batch-only + workers online-only.
+# Mesma imagem e mesmo código; só a lane muda. É o que o ADR-003 previa como saída se a
+# reserva de concorrência (T2) não segurasse o SLA do online.
+name: motor-tratamentos
+
+x-t3: &t3
+  # reaproveita a imagem já construída e testada (mesmo commit) — evita 9 builds
+  image: motor-tratamentos-worker-map:latest
+  env_file: [.env]
+  environment:
+    PGDSN: postgresql://${POSTGRES_USER:-motor}:${POSTGRES_PASSWORD:-motor}@postgres:5432/${POSTGRES_DB:-motor}
+    AWS_ENDPOINT_URL: http://ministack:4566
+    METRICS_PORT: "9464"
+  depends_on:
+    postgres: {condition: service_healthy}
+    ministack: {condition: service_healthy}
+  mem_limit: 150m
+  memswap_limit: 150m
+  restart: "no"
+
+services:
+  b-map:
+    <<: *t3
+    container_name: mt-b-map
+    environment: {WORKER_HANDLERS: "map_layout", WORKER_LANES: "batch", PGDSN: "postgresql://motor:motor@postgres:5432/motor", AWS_ENDPOINT_URL: "http://ministack:4566", METRICS_PORT: "9464"}
+  b-validate:
+    <<: *t3
+    container_name: mt-b-validate
+    environment: {WORKER_HANDLERS: "validate_contract", WORKER_LANES: "batch", PGDSN: "postgresql://motor:motor@postgres:5432/motor", AWS_ENDPOINT_URL: "http://ministack:4566", METRICS_PORT: "9464"}
+  b-enrich:
+    <<: *t3
+    container_name: mt-b-enrich
+    environment: {WORKER_HANDLERS: "enrich_lookup", WORKER_LANES: "batch", PGDSN: "postgresql://motor:motor@postgres:5432/motor", AWS_ENDPOINT_URL: "http://ministack:4566", METRICS_PORT: "9464"}
+  b-aggregate:
+    <<: *t3
+    container_name: mt-b-aggregate
+    environment: {WORKER_HANDLERS: "aggregate_window", WORKER_LANES: "batch", PGDSN: "postgresql://motor:motor@postgres:5432/motor", AWS_ENDPOINT_URL: "http://ministack:4566", METRICS_PORT: "9464"}
+  b-dedupe:
+    <<: *t3
+    container_name: mt-b-dedupe
+    environment: {WORKER_HANDLERS: "dedupe_upsert", WORKER_LANES: "batch", PGDSN: "postgresql://motor:motor@postgres:5432/motor", AWS_ENDPOINT_URL: "http://ministack:4566", METRICS_PORT: "9464"}
+  o-map:
+    <<: *t3
+    container_name: mt-o-map
+    environment: {WORKER_HANDLERS: "map_layout", WORKER_LANES: "online", PGDSN: "postgresql://motor:motor@postgres:5432/motor", AWS_ENDPOINT_URL: "http://ministack:4566", METRICS_PORT: "9464"}
+  o-validate:
+    <<: *t3
+    container_name: mt-o-validate
+    environment: {WORKER_HANDLERS: "validate_contract", WORKER_LANES: "online", PGDSN: "postgresql://motor:motor@postgres:5432/motor", AWS_ENDPOINT_URL: "http://ministack:4566", METRICS_PORT: "9464"}
+  o-enrich:
+    <<: *t3
+    container_name: mt-o-enrich
+    environment: {WORKER_HANDLERS: "enrich_lookup", WORKER_LANES: "online", PGDSN: "postgresql://motor:motor@postgres:5432/motor", AWS_ENDPOINT_URL: "http://ministack:4566", METRICS_PORT: "9464"}
+  o-dedupe:
+    <<: *t3
+    container_name: mt-o-dedupe
+    environment: {WORKER_HANDLERS: "dedupe_upsert", WORKER_LANES: "online", PGDSN: "postgresql://motor:motor@postgres:5432/motor", AWS_ENDPOINT_URL: "http://ministack:4566", METRICS_PORT: "9464"}

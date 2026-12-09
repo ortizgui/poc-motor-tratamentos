@@ -1,6 +1,14 @@
 {
   "scenario": "S0",
-  "run_id": "dad1888f-8ae4-49cc-8bcc-e8d72a3b8846",
+  "batch_completed_s": 1.41,
+  "online_under_saturation": {
+    "n": 2,
+    "p50": 113.5,
+    "p95": 170.0,
+    "p99": 170.0,
+    "max": 170.0
+  },
+  "run_id": "6c2af6cf-2e5f-400a-83de-c79a1259860f",
   "seed": 40,
   "batch_published": 9700,
   "online_published": 300,
@@ -9,24 +17,24 @@
   "missing": 0,
   "outbox_pending": 0,
   "seconds": {
-    "publish": 0.44,
-    "total": 182.02
+    "publish": 0.33,
+    "total": 181.83
   },
   "throughput": {
-    "records_total_per_s": 54.9,
-    "batch_per_s_processing": 53.3,
+    "records_total_per_s": 55.0,
+    "batch_per_s_processing": 6879.4,
     "online_per_s": 1.65
   },
   "latency_ms": {
-    "batch_p50": 1172.1,
-    "batch_p95": 1598.8,
-    "batch_p99": 1667.2,
-    "batch_max": 1682.9,
-    "online_p50": 170.6,
-    "online_p95": 247.1,
-    "online_p99": 269.8,
-    "online_max": 297.9,
-    "api_publish_p95": 7.6
+    "batch_p50": 599.6,
+    "batch_p95": 1007.1,
+    "batch_p99": 1067.3,
+    "batch_max": 1084.8,
+    "online_p50": 167.4,
+    "online_p95": 242.8,
+    "online_p99": 261.1,
+    "online_max": 308.9,
+    "api_publish_p95": 7.4
   },
   "by_treatment": [
     {
