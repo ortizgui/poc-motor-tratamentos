@@ -20,4 +20,5 @@ INSERT INTO treatment_definition (code, version, handler, priority, allowed_lane
 
 ('dedupe_upsert', 1, 'dedupe_upsert', 10, ARRAY['online','batch'],
  '{"all":[{"field":"record_type","in":["custody_position"]}]}',
- '{"entity_key":["source_system","source_id","business_date"],"version_field":"source_version","on_conflict":"update_if_newer"}');
+ '{"entity_key":["source_system","source_id","business_date"],"version_field":"source_version","on_conflict":"update_if_newer"}')
+ON CONFLICT (code, version) DO NOTHING;

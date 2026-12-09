@@ -9,6 +9,11 @@ x-worker: &worker
     context: .
     dockerfile: src/Workers/Dockerfile
   env_file: [.env]
+  environment:
+    PGDSN: postgresql://${POSTGRES_USER:-motor}:${POSTGRES_PASSWORD:-motor}@postgres:5432/${POSTGRES_DB:-motor}
+    AWS_ENDPOINT_URL: http://ministack:4566
+    METRICS_PORT: "9464"
+    WORKER_LANES: "online,batch"
   depends_on:
     postgres: {condition: service_healthy}
     ministack: {condition: service_healthy}
@@ -67,7 +72,10 @@ services:
   worker-aggregate:
     <<: *worker
     container_name: mt-worker-aggregate
-    environment: {WORKER_HANDLERS: "aggregate_window"}
+    # batch-only por tipos de registro (allowed_lanes=[batch] no catálogo)
+    environment:
+      WORKER_HANDLERS: "aggregate_window"
+      WORKER_LANES: "batch"
   worker-dedupe:
     <<: *worker
     container_name: mt-worker-dedupe

@@ -17,7 +17,7 @@ versionado, execução desacoplada por handler × lane e medição de capacidade
 | F0 — compose, emulador, filas, orçamento | **PASS** (12/12 checks) | `docs/evidencias/f0/` |
 | F1 — gate de escrita | **PASS** — `copy_merge` 3.728 rows/s vs 750/s nominais | `docs/evidencias/f1/` |
 | F2 — motor único (classificação, outbox, relay) | **PASS** — 1.000/1.000 decisões, paridade entre lanes | `docs/evidencias/f2/` |
-| F3 — workers, inbox, idempotência | NOT RUN | — |
+| F3 — workers, inbox, idempotência | **PASS** — 168/168, replay idempotente, agregado conferido | `docs/evidencias/f3/` |
 | F4 — prioridade e topologias | NOT RUN | — |
 | F5 — carga plena e relatório | NOT RUN | — |
 

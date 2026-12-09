@@ -4,7 +4,7 @@
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 -- ---------- catálogo versionado ----------
-CREATE TABLE treatment_definition (
+CREATE TABLE IF NOT EXISTS treatment_definition (
     code            text        NOT NULL,
     version         int         NOT NULL,
     handler         text        NOT NULL,
@@ -18,7 +18,7 @@ CREATE TABLE treatment_definition (
     CHECK (allowed_lanes <@ ARRAY['online','batch']::text[] AND cardinality(allowed_lanes) > 0)
 );
 
-CREATE TABLE config_version (
+CREATE TABLE IF NOT EXISTS config_version (
     id          int         PRIMARY KEY DEFAULT 1 CHECK (id = 1),
     version     bigint      NOT NULL,
     updated_at  timestamptz NOT NULL DEFAULT now()
@@ -26,7 +26,7 @@ CREATE TABLE config_version (
 INSERT INTO config_version (id, version) VALUES (1, 1) ON CONFLICT DO NOTHING;
 
 -- ---------- decisão + outbox (mesmo commit) ----------
-CREATE TABLE decision (
+CREATE TABLE IF NOT EXISTS decision (
     event_id            uuid        PRIMARY KEY,
     run_id              uuid        NOT NULL,
     lane                text        NOT NULL CHECK (lane IN ('online','batch')),
@@ -37,7 +37,7 @@ CREATE TABLE decision (
     decided_at          timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE outbox (
+CREATE TABLE IF NOT EXISTS outbox (
     id           bigserial   PRIMARY KEY,
     event_id     uuid        NOT NULL REFERENCES decision(event_id),
     envelope_id  uuid        NOT NULL,
@@ -49,17 +49,17 @@ CREATE TABLE outbox (
     published_at timestamptz
 );
 
-CREATE INDEX outbox_pending_idx ON outbox (lane, id) WHERE published_at IS NULL;
+CREATE INDEX IF NOT EXISTS outbox_pending_idx ON outbox (lane, id) WHERE published_at IS NULL;
 
 -- ---------- inbox + resultado (mesma transação do efeito) ----------
-CREATE TABLE inbox (
+CREATE TABLE IF NOT EXISTS inbox (
     event_id    uuid        PRIMARY KEY,
     run_id      uuid        NOT NULL,
     handler     text        NOT NULL,
     received_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE treatment_result (
+CREATE TABLE IF NOT EXISTS treatment_result (
     event_id          uuid        PRIMARY KEY REFERENCES inbox(event_id),
     run_id            uuid        NOT NULL,
     treatment_code    text        NOT NULL,
@@ -70,10 +70,10 @@ CREATE TABLE treatment_result (
     process_ms        int,
     committed_at      timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX treatment_result_agg_idx ON treatment_result (treatment_code, lane, status);
+CREATE INDEX IF NOT EXISTS treatment_result_agg_idx ON treatment_result (treatment_code, lane, status);
 
 -- ---------- linha canônica ----------
-CREATE TABLE record (
+CREATE TABLE IF NOT EXISTS record (
     record_uid        uuid        NOT NULL,
     run_id            uuid        NOT NULL,
     source_system     text        NOT NULL,
@@ -94,7 +94,7 @@ CREATE TABLE record (
     UNIQUE (source_system, source_id, business_date)
 ) PARTITION BY RANGE (business_date);
 
-CREATE TABLE record_error (
+CREATE TABLE IF NOT EXISTS record_error (
     id             bigserial   PRIMARY KEY,
     run_id         uuid        NOT NULL,
     event_id       uuid,
@@ -106,7 +106,7 @@ CREATE TABLE record_error (
 );
 
 -- ---------- agregação: contribuição única por event_id ----------
-CREATE TABLE aggregate_contribution (
+CREATE TABLE IF NOT EXISTS aggregate_contribution (
     event_id     uuid        NOT NULL,
     agg_key      text        NOT NULL,
     window_start timestamptz NOT NULL,
@@ -115,7 +115,7 @@ CREATE TABLE aggregate_contribution (
     PRIMARY KEY (event_id, agg_key, window_start)
 );
 
-CREATE TABLE aggregate_result (
+CREATE TABLE IF NOT EXISTS aggregate_result (
     agg_key      text        NOT NULL,
     window_start timestamptz NOT NULL,
     total        numeric(18,2) NOT NULL DEFAULT 0,
@@ -125,7 +125,7 @@ CREATE TABLE aggregate_result (
 );
 
 -- ---------- execuções ----------
-CREATE TABLE ingest_run (
+CREATE TABLE IF NOT EXISTS ingest_run (
     run_id        uuid        PRIMARY KEY,
     scenario      text        NOT NULL,
     lane          text,
@@ -135,7 +135,7 @@ CREATE TABLE ingest_run (
     notes         text
 );
 
-CREATE TABLE treatment_run (
+CREATE TABLE IF NOT EXISTS treatment_run (
     id            uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
     run_id        uuid        NOT NULL,
     treatment_code text       NOT NULL,
