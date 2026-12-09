@@ -1,14 +1,14 @@
 {
   "scenario": "S3D",
-  "batch_completed_s": 35.03,
+  "batch_completed_s": 58.88,
   "online_under_saturation": {
-    "n": 1011,
-    "p50": 228.7,
-    "p95": 961.5,
-    "p99": 1066.0,
-    "max": 1166.3
+    "n": 2025,
+    "p50": 621.3,
+    "p95": 5532.3,
+    "p99": 6850.1,
+    "max": 7132.2
   },
-  "run_id": "75cc75eb-5115-419d-894e-0524f58fb6f3",
+  "run_id": "b0545800-18bf-401a-a064-a7056de7616f",
   "seed": 44,
   "batch_published": 200000,
   "online_published": 3000,
@@ -17,23 +17,23 @@
   "missing": 0,
   "outbox_pending": 0,
   "seconds": {
-    "publish": 4.18,
-    "total": 74.08
+    "publish": 4.77,
+    "total": 74.84
   },
   "throughput": {
-    "records_total_per_s": 2740.2,
-    "batch_per_s_processing": 5709.4,
-    "online_per_s": 41.66
+    "records_total_per_s": 2712.6,
+    "batch_per_s_processing": 3396.7,
+    "online_per_s": 41.26
   },
   "latency_ms": {
-    "batch_p50": 14223.5,
-    "batch_p95": 27705.2,
-    "batch_p99": 30373.8,
-    "batch_max": 30852.4,
-    "online_p50": 213.2,
-    "online_p95": 4579.9,
-    "online_p99": 5538.2,
-    "online_max": 6273.5,
+    "batch_p50": 24261.9,
+    "batch_p95": 51325.0,
+    "batch_p99": 53046.7,
+    "batch_max": 54112.2,
+    "online_p50": 371.0,
+    "online_p95": 4850.5,
+    "online_p99": 6671.1,
+    "online_max": 7132.2,
     "api_publish_p95": 4.4
   },
   "by_treatment": [

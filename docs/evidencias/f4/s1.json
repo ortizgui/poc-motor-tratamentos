@@ -1,6 +1,6 @@
 {
   "scenario": "S1",
-  "batch_completed_s": 14.83,
+  "batch_completed_s": 14.32,
   "online_under_saturation": {
     "n": 0,
     "p50": 0.0,
@@ -8,7 +8,7 @@
     "p99": 0.0,
     "max": 0
   },
-  "run_id": "aeffac8a-8146-45d9-886c-0e058e774bc9",
+  "run_id": "50f0752e-d1e3-4f59-84f7-a0a43e73cbb5",
   "seed": 41,
   "batch_published": 97000,
   "online_published": 0,
@@ -17,19 +17,19 @@
   "missing": 0,
   "outbox_pending": 0,
   "seconds": {
-    "publish": 1.96,
-    "total": 16.12
+    "publish": 2.01,
+    "total": 16.15
   },
   "throughput": {
-    "records_total_per_s": 6017.5,
-    "batch_per_s_processing": 6540.8,
+    "records_total_per_s": 6007.9,
+    "batch_per_s_processing": 6773.7,
     "online_per_s": 0.0
   },
   "latency_ms": {
-    "batch_p50": 5594.5,
-    "batch_p95": 11987.8,
-    "batch_p99": 12604.4,
-    "batch_max": 12872.6,
+    "batch_p50": 6111.2,
+    "batch_p95": 11757.4,
+    "batch_p99": 12173.8,
+    "batch_max": 12310.9,
     "online_p50": 0.0,
     "online_p95": 0.0,
     "online_p99": 0.0,

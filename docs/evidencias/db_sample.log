@@ -1,0 +1,33 @@
+[S3D] batch publicado: 200000 registros em 1000 envelopes (4.2s)
+[S3D] online: 3000 registros; aguardando reconciliação de 203000...
+[S3D] reconciliado: 203000/203000 (pendentes: 0) em 74.4s
+{
+  "reconciled": 203000,
+  "expected": 203000,
+  "missing": 0,
+  "batch_completed_s": 47.56,
+  "throughput": {
+    "records_total_per_s": 2729.0,
+    "batch_per_s_processing": 4205.2,
+    "online_per_s": 41.48
+  },
+  "latency_ms": {
+    "batch_p50": 19061.3,
+    "batch_p95": 39875.8,
+    "batch_p99": 42413.3,
+    "batch_max": 43385.3,
+    "online_p50": 230.1,
+    "online_p95": 1386.1,
+    "online_p99": 2999.8,
+    "online_max": 4081.6,
+    "api_publish_p95": 4.8
+  },
+  "online_under_saturation": {
+    "n": 1499,
+    "p50": 414.8,
+    "p95": 2152.4,
+    "p99": 3762.2,
+    "max": 4081.6
+  }
+}
+evidência: docs/evidencias/f4/s3d.json

@@ -1,0 +1,1370 @@
+{
+  "samples": 65,
+  "samples_com_espera_de_lock": 54,
+  "pct_amostras_com_lock": 83.1,
+  "top_waits": [
+    [
+      "LWLock/WALWrite",
+      457
+    ],
+    [
+      "CPU/running",
+      65
+    ],
+    [
+      "IO/WALSync",
+      46
+    ],
+    [
+      "LWLock/WALInsert",
+      19
+    ],
+    [
+      "LWLock/BufferContent",
+      14
+    ],
+    [
+      "IO/WALInitSync",
+      10
+    ],
+    [
+      "Client/ClientRead",
+      8
+    ],
+    [
+      "LWLock/LockFastPath",
+      3
+    ],
+    [
+      "IO/DataFileExtend",
+      1
+    ],
+    [
+      "IO/WALWrite",
+      1
+    ]
+  ],
+  "raw": [
+    {
+      "t": 1796786132.98,
+      "waits": [],
+      "active": 0
+    },
+    {
+      "t": 1796786133.99,
+      "waits": [],
+      "active": 0
+    },
+    {
+      "t": 1796786135.0,
+      "waits": [],
+      "active": 0
+    },
+    {
+      "t": 1796786136.03,
+      "waits": [
+        {
+          "type": "Client",
+          "event": "ClientRead",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 4
+        }
+      ],
+      "active": 7
+    },
+    {
+      "t": 1796786137.03,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 2
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        }
+      ],
+      "active": 3
+    },
+    {
+      "t": 1796786138.05,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 7
+        }
+      ],
+      "active": 8
+    },
+    {
+      "t": 1796786139.06,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 2
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        }
+      ],
+      "active": 3
+    },
+    {
+      "t": 1796786140.07,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 2
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 3
+        }
+      ],
+      "active": 6
+    },
+    {
+      "t": 1796786141.08,
+      "waits": [
+        {
+          "type": "Client",
+          "event": "ClientRead",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 2
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 4
+        }
+      ],
+      "active": 8
+    },
+    {
+      "t": 1796786142.08,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALInitSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 14
+        }
+      ],
+      "active": 15
+    },
+    {
+      "t": 1796786143.11,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "IO",
+          "event": "WALInitSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 9
+        }
+      ],
+      "active": 11
+    },
+    {
+      "t": 1796786144.11,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 3
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 3
+        }
+      ],
+      "active": 7
+    },
+    {
+      "t": 1796786145.13,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 6
+        }
+      ],
+      "active": 7
+    },
+    {
+      "t": 1796786146.14,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALInitSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 14
+        }
+      ],
+      "active": 15
+    },
+    {
+      "t": 1796786147.16,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALInitSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 13
+        }
+      ],
+      "active": 14
+    },
+    {
+      "t": 1796786148.18,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALInitSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 11
+        }
+      ],
+      "active": 12
+    },
+    {
+      "t": 1796786149.21,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 3
+        }
+      ],
+      "active": 3
+    },
+    {
+      "t": 1796786150.22,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 3
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 3
+        }
+      ],
+      "active": 7
+    },
+    {
+      "t": 1796786151.23,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 2
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "LockFastPath",
+          "app": "",
+          "n": 3
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 1
+        }
+      ],
+      "active": 7
+    },
+    {
+      "t": 1796786152.24,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        }
+      ],
+      "active": 2
+    },
+    {
+      "t": 1796786153.25,
+      "waits": [
+        {
+          "type": "Client",
+          "event": "ClientRead",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 6
+        }
+      ],
+      "active": 8
+    },
+    {
+      "t": 1796786154.25,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 2
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 4
+        }
+      ],
+      "active": 7
+    },
+    {
+      "t": 1796786155.26,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 8
+        }
+      ],
+      "active": 9
+    },
+    {
+      "t": 1796786156.27,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALInitSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 13
+        }
+      ],
+      "active": 14
+    },
+    {
+      "t": 1796786157.3,
+      "waits": [
+        {
+          "type": "Client",
+          "event": "ClientRead",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 7
+        }
+      ],
+      "active": 9
+    },
+    {
+      "t": 1796786158.31,
+      "waits": [
+        {
+          "type": "Client",
+          "event": "ClientRead",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 3
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 2
+        }
+      ],
+      "active": 7
+    },
+    {
+      "t": 1796786159.31,
+      "waits": [
+        {
+          "type": "Client",
+          "event": "ClientRead",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 3
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 11
+        }
+      ],
+      "active": 16
+    },
+    {
+      "t": 1796786160.32,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALInitSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 15
+        }
+      ],
+      "active": 16
+    },
+    {
+      "t": 1796786161.34,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALInitSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 15
+        }
+      ],
+      "active": 16
+    },
+    {
+      "t": 1796786162.36,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALInitSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 13
+        }
+      ],
+      "active": 14
+    },
+    {
+      "t": 1796786163.37,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 14
+        }
+      ],
+      "active": 16
+    },
+    {
+      "t": 1796786164.39,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 7
+        }
+      ],
+      "active": 9
+    },
+    {
+      "t": 1796786165.41,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALInitSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 14
+        }
+      ],
+      "active": 15
+    },
+    {
+      "t": 1796786166.43,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 3
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 3
+        }
+      ],
+      "active": 6
+    },
+    {
+      "t": 1796786167.44,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 4
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 1
+        }
+      ],
+      "active": 6
+    },
+    {
+      "t": 1796786168.45,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "IO",
+          "event": "DataFileExtend",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 1
+        }
+      ],
+      "active": 4
+    },
+    {
+      "t": 1796786169.46,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 14
+        }
+      ],
+      "active": 15
+    },
+    {
+      "t": 1796786170.48,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 4
+        }
+      ],
+      "active": 5
+    },
+    {
+      "t": 1796786171.49,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 14
+        }
+      ],
+      "active": 15
+    },
+    {
+      "t": 1796786172.5,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 4
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 1
+        }
+      ],
+      "active": 6
+    },
+    {
+      "t": 1796786173.51,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 10
+        }
+      ],
+      "active": 12
+    },
+    {
+      "t": 1796786174.52,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 15
+        }
+      ],
+      "active": 16
+    },
+    {
+      "t": 1796786175.54,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 2
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 8
+        }
+      ],
+      "active": 11
+    },
+    {
+      "t": 1796786176.55,
+      "waits": [
+        {
+          "type": "Client",
+          "event": "ClientRead",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 5
+        }
+      ],
+      "active": 7
+    },
+    {
+      "t": 1796786177.56,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 2
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 14
+        }
+      ],
+      "active": 17
+    },
+    {
+      "t": 1796786178.58,
+      "waits": [
+        {
+          "type": "Client",
+          "event": "ClientRead",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 7
+        }
+      ],
+      "active": 9
+    },
+    {
+      "t": 1796786179.59,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 2
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 1
+        }
+      ],
+      "active": 4
+    },
+    {
+      "t": 1796786180.59,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 15
+        }
+      ],
+      "active": 16
+    },
+    {
+      "t": 1796786181.61,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALInsert",
+          "app": "",
+          "n": 11
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 4
+        }
+      ],
+      "active": 16
+    },
+    {
+      "t": 1796786182.62,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 16
+        }
+      ],
+      "active": 17
+    },
+    {
+      "t": 1796786183.63,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 12
+        }
+      ],
+      "active": 13
+    },
+    {
+      "t": 1796786184.64,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "BufferContent",
+          "app": "",
+          "n": 5
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 11
+        }
+      ],
+      "active": 17
+    },
+    {
+      "t": 1796786185.66,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 3
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 13
+        }
+      ],
+      "active": 17
+    },
+    {
+      "t": 1796786186.67,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "BufferContent",
+          "app": "",
+          "n": 9
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 7
+        }
+      ],
+      "active": 17
+    },
+    {
+      "t": 1796786187.68,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALInsert",
+          "app": "",
+          "n": 3
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 13
+        }
+      ],
+      "active": 17
+    },
+    {
+      "t": 1796786188.72,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALInsert",
+          "app": "",
+          "n": 3
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 13
+        }
+      ],
+      "active": 17
+    },
+    {
+      "t": 1796786189.73,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALInsert",
+          "app": "",
+          "n": 2
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 14
+        }
+      ],
+      "active": 17
+    },
+    {
+      "t": 1796786190.74,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 13
+        }
+      ],
+      "active": 14
+    },
+    {
+      "t": 1796786191.75,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 5
+        },
+        {
+          "type": "IO",
+          "event": "WALWrite",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 5
+        }
+      ],
+      "active": 11
+    },
+    {
+      "t": 1796786192.76,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 3
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 1
+        }
+      ],
+      "active": 5
+    },
+    {
+      "t": 1796786193.78,
+      "waits": [
+        {
+          "type": "CPU",
+          "event": "running",
+          "app": "",
+          "n": 2
+        },
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        },
+        {
+          "type": "LWLock",
+          "event": "WALWrite",
+          "app": "",
+          "n": 1
+        }
+      ],
+      "active": 4
+    },
+    {
+      "t": 1796786194.8,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        }
+      ],
+      "active": 1
+    },
+    {
+      "t": 1796786195.81,
+      "waits": [],
+      "active": 0
+    },
+    {
+      "t": 1796786196.83,
+      "waits": [
+        {
+          "type": "IO",
+          "event": "WALSync",
+          "app": "",
+          "n": 1
+        }
+      ],
+      "active": 1
+    },
+    {
+      "t": 1796786197.84,
+      "waits": [],
+      "active": 0
+    }
+  ]
+}

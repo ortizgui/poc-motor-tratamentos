@@ -1,14 +1,14 @@
 {
   "scenario": "S3",
-  "batch_completed_s": 18.2,
+  "batch_completed_s": 16.43,
   "online_under_saturation": {
-    "n": 127,
-    "p50": 210.5,
-    "p95": 999.5,
-    "p99": 1260.8,
-    "max": 1304.5
+    "n": 113,
+    "p50": 202.7,
+    "p95": 1097.7,
+    "p99": 1306.9,
+    "max": 1374.5
   },
-  "run_id": "b76c661f-e8cd-4a75-b36c-179e2bed7c79",
+  "run_id": "5cf337ce-90ac-42e5-beb1-676d0846658c",
   "seed": 43,
   "batch_published": 97000,
   "online_published": 3000,
@@ -17,24 +17,24 @@
   "missing": 0,
   "outbox_pending": 0,
   "seconds": {
-    "publish": 1.91,
-    "total": 259.15
+    "publish": 1.88,
+    "total": 259.07
   },
   "throughput": {
-    "records_total_per_s": 385.9,
-    "batch_per_s_processing": 5329.7,
+    "records_total_per_s": 386.0,
+    "batch_per_s_processing": 5903.8,
     "online_per_s": 11.67
   },
   "latency_ms": {
-    "batch_p50": 8305.5,
-    "batch_p95": 13874.9,
-    "batch_p99": 15964.7,
-    "batch_max": 16295.0,
-    "online_p50": 170.6,
-    "online_p95": 261.4,
-    "online_p99": 464.2,
-    "online_max": 1304.5,
-    "api_publish_p95": 7.7
+    "batch_p50": 5900.1,
+    "batch_p95": 13138.7,
+    "batch_p99": 14212.8,
+    "batch_max": 14552.9,
+    "online_p50": 167.2,
+    "online_p95": 262.1,
+    "online_p99": 497.4,
+    "online_max": 1374.5,
+    "api_publish_p95": 7.6
   },
   "by_treatment": [
     {
