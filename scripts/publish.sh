@@ -67,12 +67,21 @@ if grep -q "x-access-token" .git/config; then echo "ERRO: token ainda na URL do 
 echo "   push ok; remote limpo"
 
 echo "== 4/4 verificando no remoto"
-api GET "/repos/$OWNER/$REPO" | python3 -c '
-import sys,json
-d=json.load(sys.stdin)
-print(f"   private={d.get(\"private\")} default={d.get(\"default_branch\")} url={d.get(\"html_url\")}")'
-local_count=$(git ls-files | wc -l)
-remote_count=$(api GET "/repos/$OWNER/$REPO/git/trees/main?recursive=1" | python3 -c 'import sys,json;print(len([t for t in json.load(sys.stdin).get("tree",[]) if t["type"]=="blob"]))')
+api GET "/repos/$OWNER/$REPO" > /tmp/repo_check.json
+python3 - <<'PY'
+import json
+d = json.load(open("/tmp/repo_check.json"))
+print("   private=%s default=%s url=%s" % (d.get("private"), d.get("default_branch"), d.get("html_url")))
+PY
+
+local_count=$(git ls-files | wc -l | tr -d ' ')
+api GET "/repos/$OWNER/$REPO/git/trees/main?recursive=1" > /tmp/tree_check.json
+remote_count=$(python3 - <<'PY'
+import json
+t = json.load(open("/tmp/tree_check.json"))
+print(len([x for x in t.get("tree", []) if x["type"] == "blob"]))
+PY
+)
 echo "   arquivos local=$local_count remoto=$remote_count"
 [[ "$local_count" == "$remote_count" ]] || { echo "divergencia de contagem"; exit 1; }
 echo "OK"
