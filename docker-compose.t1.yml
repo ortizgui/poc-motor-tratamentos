@@ -1,0 +1,21 @@
+# S9 — topologia T1: UM processo com os cinco handlers e as duas lanes (pools internos).
+name: motor-tratamentos
+services:
+  worker-all:
+    build:
+      context: .
+      dockerfile: src/Workers/Dockerfile
+    container_name: mt-worker-all
+    env_file: [.env]
+    environment:
+      PGDSN: postgresql://${POSTGRES_USER:-motor}:${POSTGRES_PASSWORD:-motor}@postgres:5432/${POSTGRES_DB:-motor}
+      AWS_ENDPOINT_URL: http://ministack:4566
+      METRICS_PORT: "9464"
+      WORKER_HANDLERS: "*"
+      WORKER_LANES: "online,batch"
+    depends_on:
+      postgres: {condition: service_healthy}
+      ministack: {condition: service_healthy}
+    mem_limit: 320m
+    memswap_limit: 320m
+    restart: "no"

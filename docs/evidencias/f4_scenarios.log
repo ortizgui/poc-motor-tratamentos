@@ -1,0 +1,50 @@
+[S0] batch publicado: 9700 registros em 49 envelopes (0.4s)
+[S0] online: 300 registros; aguardando reconciliação de 10000...
+[S0] reconciliado: 10000/10000 (pendentes: 0) em 182.0s
+{
+  "reconciled": 10000,
+  "expected": 10000,
+  "missing": 0,
+  "throughput": {
+    "records_total_per_s": 54.9,
+    "batch_per_s_processing": 53.3,
+    "online_per_s": 1.65
+  },
+  "latency_ms": {
+    "batch_p50": 1172.1,
+    "batch_p95": 1598.8,
+    "batch_p99": 1667.2,
+    "batch_max": 1682.9,
+    "online_p50": 170.6,
+    "online_p95": 247.1,
+    "online_p99": 269.8,
+    "online_max": 297.9,
+    "api_publish_p95": 7.6
+  }
+}
+evidência: docs/evidencias/f4/s0.json
+[S1] batch publicado: 97000 registros em 485 envelopes (2.0s)
+[S1] online: 0 registros; aguardando reconciliação de 97000...
+[S1] reconciliado: 97000/97000 (pendentes: 0) em 16.1s
+{
+  "reconciled": 97000,
+  "expected": 97000,
+  "missing": 0,
+  "throughput": {
+    "records_total_per_s": 6014.5,
+    "batch_per_s_processing": 6014.5,
+    "online_per_s": 0.0
+  },
+  "latency_ms": {
+    "batch_p50": 6710.7,
+    "batch_p95": 11967.4,
+    "batch_p99": 13616.2,
+    "batch_max": 13906.3,
+    "online_p50": 0.0,
+    "online_p95": 0.0,
+    "online_p99": 0.0,
+    "online_max": 0,
+    "api_publish_p95": 0.0
+  }
+}
+evidência: docs/evidencias/f4/s1.json

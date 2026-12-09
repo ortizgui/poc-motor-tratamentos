@@ -1,0 +1,8 @@
+# S5 — concorrência COMPARTILHADA, sem reserva por lane.
+# O motor único passa a dar 1 slot ao online e 5 ao batch (o inverso da reserva padrão 4/2).
+name: motor-tratamentos
+services:
+  motor:
+    environment:
+      ONLINE_PROCESSORS: "1"
+      BATCH_PROCESSORS: "5"
