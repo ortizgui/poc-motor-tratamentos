@@ -1,0 +1,16 @@
+endpoint=http://ministack:4566
+[PASS] S3 put/get — 2400 B, put=1.8 ms
+[PASS] S3 list — 1 objeto(s)
+[PASS] S3 delete
+[PASS] SQS RedrivePolicy/Visibility
+[PASS] SQS send→receive (20x) — p50=1.1 ms p95=2.6 ms max=2.6 ms
+[PASS] SQS visibility bloqueia reentrega
+[PASS] SQS redelivery após expirar visibilidade
+[PASS] SQS change_message_visibility (renew) — nova visibilidade aplicada 30 s
+[PASS] SQS SendMessageBatch 10 itens — 0 falha(s)
+[PASS] SQS drenagem da fila de teste — 10 deletadas
+[PASS] SQS redrive para DLQ após maxReceiveCount — DLQ depth=1
+[PASS] SQS mensagem saiu da fila principal — depth=0
+
+== resumo
+12/12 checks PASS

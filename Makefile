@@ -18,11 +18,17 @@ down: ## derruba tudo (mantém volumes)
 down-hard: ## derruba tudo e apaga volumes
 	$(COMPOSE) down -v
 
-queues: ## cria as 22 filas no emulador
-	$(COMPOSE) run --rm --entrypoint python scripts/setup_queues.py
+db-init: ## aplica sql/ no postgres (docker cp + psql)
+	bash scripts/lib.sh && . scripts/lib.sh && mt_db
+
+queues: ## cria as 22 filas no emulador (dentro da rede)
+	. scripts/lib.sh && mt_run python scripts/setup_queues.py
 
 psql: ## shell no postgres
 	$(COMPOSE) exec postgres psql -U $${POSTGRES_USER:-motor} -d $${POSTGRES_DB:-motor}
+
+tools: ## shell no container de ferramentas (rede do compose)
+	. scripts/lib.sh && mt_sync && docker exec -it mt-tools bash
 
 reset: ## limpa dados de rodada (não apaga catálogo)
 	$(COMPOSE) exec postgres psql -U $${POSTGRES_USER:-motor} -d $${POSTGRES_DB:-motor} \

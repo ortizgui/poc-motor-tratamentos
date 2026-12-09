@@ -13,7 +13,8 @@ services:
       POSTGRES_INITDB_ARGS: "--data-checksums"
     ports: ["5432:5432"]
     volumes:
-      - ./sql:/docker-entrypoint-initdb.d:ro
+      # Bind mount do repo NÃO atravessa o daemon aninhado deste host (aparece vazio).
+      # Schema é aplicado por `make db-init` (docker cp + psql). Só volume nomeado.
       - pgdata:/var/lib/postgresql/data
     command:
       - postgres
@@ -80,6 +81,23 @@ services:
       - /var/lib/docker/:/var/lib/docker:ro
     mem_limit: 96m
     memswap_limit: 96m
+
+  tools:
+    image: python:3.12-slim
+    container_name: mt-tools
+    working_dir: /work
+    environment:
+      AWS_ENDPOINT_URL: http://ministack:4566
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+      PGDSN: postgresql://motor:motor@postgres:5432/motor
+    command: ["sleep", "infinity"]
+    mem_limit: 320m
+    memswap_limit: 320m
+    depends_on:
+      postgres: {condition: service_healthy}
+      ministack: {condition: service_healthy}
 
 volumes:
   pgdata:

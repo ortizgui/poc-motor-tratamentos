@@ -28,3 +28,5 @@ reports/
 .vscode/
 .idea/
 .DS_Store
+!docs/evidencias/**/*.log
+!docs/evidencias/**/*.txt
