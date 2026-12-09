@@ -19,7 +19,6 @@ __pycache__/
 data/
 *.parquet
 *.csv.gz
-docs/evidencias/**/*.csv
 !docs/evidencias/**/.gitkeep
 reports/
 *.log
@@ -29,4 +28,5 @@ reports/
 .idea/
 .DS_Store
 !docs/evidencias/**/*.log
+!docs/evidencias/**/*.csv
 !docs/evidencias/**/*.txt

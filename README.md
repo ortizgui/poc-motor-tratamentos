@@ -4,10 +4,25 @@ POC de um **motor único de classificação** para processamentos batch e online
 versionado, execução desacoplada por handler × lane e medição de capacidade — tudo em Docker
 (Postgres 16 + Ministack SQS/S3), sem conta AWS.
 
-- **Status:** scaffold (F0). Nenhum serviço de aplicação implementado ainda.
+- **Status:** F0 e F1 concluídos (gate de escrita PASS); F2 com motor rodando e provado em teste;
+  F3→F5 pendentes.
 - **Plano normativo:** [`docs/plano-v9.md`](docs/plano-v9.md)
 - **Metodologia de medição:** [`docs/metodologia.md`](docs/metodologia.md)
 - **Resultados (ACs):** [`docs/resultados.md`](docs/resultados.md)
+
+## Estado atual
+
+| Fase | Estado | Evidência |
+|---|---|---|
+| F0 — compose, emulador, filas, orçamento | **PASS** (12/12 checks) | `docs/evidencias/f0/` |
+| F1 — gate de escrita | **PASS** — `copy_merge` 3.728 rows/s vs 750/s nominais | `docs/evidencias/f1/` |
+| F2 — motor único (classificação, outbox, relay) | **PASS** — 1.000/1.000 decisões, paridade entre lanes | `docs/evidencias/f2/` |
+| F3 — workers, inbox, idempotência | NOT RUN | — |
+| F4 — prioridade e topologias | NOT RUN | — |
+| F5 — carga plena e relatório | NOT RUN | — |
+
+Detalhe de cada critério de aceite em [`docs/resultados.md`](docs/resultados.md).
+Como rodar neste ambiente: [`docs/runbook-local.md`](docs/runbook-local.md).
 
 ## Baseline (v9)
 
@@ -34,14 +49,15 @@ tests/{unit,integration,contract,faults}
 docs/{plano-v9,metodologia,resultados,sizing-aws,evidencias}
 ```
 
-## Quickstart (após F0)
+## Quickstart
 
 ```bash
 cp .env.example .env
-make up            # postgres + ministack
-make queues        # 22 filas (11 + 11 DLQ) a partir do catálogo
-make psql
+make up && make db-init && make queues   # infra + schema + 22 filas
+docker compose -f docker-compose.yml -f docker-compose.app.yml up -d motor
 ```
+
+Passo a passo, armadilhas do host e comandos de teste: [`docs/runbook-local.md`](docs/runbook-local.md).
 
 ## Regras que não se negociam neste repo
 
