@@ -148,28 +148,29 @@ def main() -> int:
         print("[FAIL] outbox ainda com pendências")
         ok = False
 
-    # fan-out por handler: a unidade na fila é envelope por (handler, lane), então
-    # o teste conta REGISTROS dentro das mensagens, não mensagens
+    # fan-out verificado no destino final: treatment_result por tratamento (com workers no ar,
+    # contar mensagem na fila não funciona — elas já foram consumidas)
     for handler, want in sorted(expected.items()):
         if want == 0:
             continue
-        qname = f"treatment.{handler}.{args.lane}"
-        url = queue_url(qname)
-        got_records, messages = 0, 0
-        deadline = time.time() + args.timeout
-        while time.time() < deadline and got_records < want:
-            msgs = SQS.receive_message(QueueUrl=url, MaxNumberOfMessages=10, WaitTimeSeconds=2).get("Messages", [])
-            if not msgs:
-                continue
-            messages += len(msgs)
-            for m in msgs:
-                body = json.loads(m["Body"])
-                got_records += len(body.get("records", []))
-                SQS.delete_message(QueueUrl=url, ReceiptHandle=m["ReceiptHandle"])
-        status = "PASS" if got_records == want else "FAIL"
-        if status == "FAIL":
+
+        def got(handler=handler, want=want):
+            with conn.cursor() as cur:
+                cur.execute("SELECT count(*) FROM treatment_result WHERE run_id = %s AND treatment_code = %s",
+                            (run_id, handler))
+                n = cur.fetchone()[0]
+            return n if n >= want else None
+
+        n = wait_until(got, args.timeout)
+        if n is None:
+            with conn.cursor() as cur:
+                cur.execute("SELECT count(*) FROM treatment_result WHERE run_id = %s AND treatment_code = %s",
+                            (run_id, handler))
+                n = cur.fetchone()[0]
+            print(f"[FAIL] {handler}: esperado {want}, processado {n}")
             ok = False
-        print(f"[{status}] {qname}: {got_records}/{want} registros em {messages} envelope(s)")
+        else:
+            print(f"[PASS] {handler}: {want} registros classificados e processados")
 
     with conn.cursor() as cur:
         cur.execute("SELECT count(*) FROM outbox")

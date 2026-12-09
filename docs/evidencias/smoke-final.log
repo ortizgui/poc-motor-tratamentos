@@ -1,0 +1,31 @@
+publicados 400 registros em 10 envelopes (lane=batch)
+[PASS] AC1 decisões 400/400
+[PASS] outbox drenado (relay publicou tudo)
+[PASS] aggregate_window: 50 registros classificados e processados
+[PASS] dedupe_upsert: 50 registros classificados e processados
+[PASS] enrich_lookup: 100 registros classificados e processados
+[PASS] map_layout: 100 registros classificados e processados
+[PASS] validate_contract: 100 registros classificados e processados
+outbox total=50
+---F3---
+publicados 168 registros em 6 envelopes
+[PASS] inbox: 168/168 registros
+
+resultado por tratamento:
+  aggregate_window     committed  20
+  dedupe_upsert        committed  3
+  enrich_lookup        committed  40
+  enrich_lookup        rejected   5
+  map_layout           committed  50
+  map_layout           rejected   5
+  validate_contract    committed  40
+  validate_contract    rejected   5
+[PASS] contagens por status conferem
+
+record rows=151 (esperado 151 = 50 map + 40 val + 40 enr + 20 agg + 1 entidade)
+[PASS] record gravado só para committed (151)
+[PASS] agregado total=250.00 events=20
+[PASS] upsert manteve a revisão nova: amount=250.00 version=2
+[PASS] replay idempotente: inbox=168, record=151, agregado=250.00
+
+F3 OK
