@@ -30,6 +30,13 @@ public sealed class LaneConsumer(
             lane, queueName, processors, channelCapacity);
 
         var queueUrl = await ResolveQueueAsync(ct);
+
+        // não consumir antes do catálogo: sem snapshot, todo registro cairia em unrouted
+        while (catalog.Current.Version < 0 && !ct.IsCancellationRequested)
+            await Task.Delay(200, ct);
+
+        log.LogInformation("lane {Lane}: long polling ativo em {QueueUrl} (catalogo v{Version})",
+            lane, queueUrl, catalog.Current.Version);
         var receiver = Task.Run(() => ReceiveLoopAsync(queueUrl, ct), ct);
         var workers = Enumerable.Range(0, processors)
             .Select(i => Task.Run(() => ProcessLoopAsync(queueUrl, i, ct), ct))
@@ -58,11 +65,15 @@ public sealed class LaneConsumer(
                     MessageAttributeNames = new List<string> { "All" },
                 }, ct);
 
-                foreach (var msg in resp.Messages)
+                var messages = resp.Messages ?? new List<Message>();
+                foreach (var msg in messages)
                     await _channel.Writer.WriteAsync(msg, ct);
 
-                if (resp.Messages.Count > 0)
-                    Metrics.Inc("motor_received_total", lane, by: resp.Messages.Count);
+                if (messages.Count > 0)
+                {
+                    Metrics.Inc("motor_received_total", lane, by: messages.Count);
+                    log.LogDebug("lane {Lane}: recebeu {N} mensagens", lane, messages.Count);
+                }
             }
             catch (OperationCanceledException) { break; }
             catch (Exception ex)

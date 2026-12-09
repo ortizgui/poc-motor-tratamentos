@@ -4,7 +4,7 @@ Estado inicial: **NOT RUN** — nada executado ainda.
 
 | AC | Critério resumido | Status | Evidência |
 |---|---|---|---|
-| AC1 | roteamento completo, zero discrepância | NOT RUN | — |
+| AC1 | roteamento completo, zero discrepância | **PASS (F2)** 1.000/1.000 | `evidencias/f2/motor_e2e.log` |
 | AC2 | online p95 ≤ 300 ms / p99 ≤ 1 s por janela de 30 s | NOT RUN | — |
 | AC3 | S3/S4 concluem; backlog zero; tempo total | NOT RUN | — |
 | AC4 | reconciliação por ID, sem pendência | NOT RUN | — |
@@ -21,7 +21,7 @@ Estado inicial: **NOT RUN** — nada executado ainda.
 | AC15 | série por minuto sem buracos | NOT RUN | — |
 | AC16 | redrive sem efeito duplicado | NOT RUN | — |
 | AC17 | gates antes de carga plena | **PASS (F0+F1)** | `evidencias/f0/report.md`, `evidencias/f1/report.md` |
-| AC18 | motor único, paridade de regra entre lanes | NOT RUN | — |
+| AC18 | motor único, paridade de regra entre lanes | **PASS (F2)** 7/7 tipos + contrato negativo | `evidencias/f2/lane_parity.log` |
 | AC19 | goodput por lane/handler/estágio | NOT RUN | — |
 | AC20 | 750/s nominais + SLA online | NOT RUN | — |
 | AC21 | custo incremental AWS (RDS excluído) | NOT RUN | — |

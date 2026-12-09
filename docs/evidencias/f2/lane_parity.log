@@ -1,0 +1,18 @@
+tipo                batch                  online
+position             map_layout v1          map_layout v1
+movement             map_layout v1          map_layout v1
+payment              validate_contract v1   validate_contract v1
+invoice              validate_contract v1   validate_contract v1
+customer             enrich_lookup v1       enrich_lookup v1
+account              enrich_lookup v1       enrich_lookup v1
+settlement_delta     aggregate_window v1    — (unrouted)
+custody_position     dedupe_upsert v1       dedupe_upsert v1
+[PASS] position: mesma classificação map_layout v1 nas duas lanes
+[PASS] movement: mesma classificação map_layout v1 nas duas lanes
+[PASS] payment: mesma classificação validate_contract v1 nas duas lanes
+[PASS] invoice: mesma classificação validate_contract v1 nas duas lanes
+[PASS] customer: mesma classificação enrich_lookup v1 nas duas lanes
+[PASS] account: mesma classificação enrich_lookup v1 nas duas lanes
+[PASS] settlement_delta: batch=aggregate_window · online unrouted (contrato negativo)
+[PASS] custody_position: mesma classificação dedupe_upsert v1 nas duas lanes
+PARIDADE OK

@@ -1,0 +1,9 @@
+publicados 1000 registros em 20 envelopes (lane=batch)
+[PASS] AC1 decisões 1000/1000
+[PASS] outbox drenado (relay publicou tudo)
+[PASS] treatment.aggregate_window.batch: 125/125 registros em 20 envelope(s)
+[PASS] treatment.dedupe_upsert.batch: 125/125 registros em 20 envelope(s)
+[PASS] treatment.enrich_lookup.batch: 250/250 registros em 20 envelope(s)
+[PASS] treatment.map_layout.batch: 250/250 registros em 20 envelope(s)
+[PASS] treatment.validate_contract.batch: 250/250 registros em 20 envelope(s)
+outbox total=100

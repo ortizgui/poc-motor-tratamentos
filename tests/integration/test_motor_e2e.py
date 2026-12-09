@@ -69,7 +69,7 @@ def main() -> int:
     ap.add_argument("--envelopes", type=int, default=20)
     ap.add_argument("--records", type=int, default=50)
     ap.add_argument("--lane", default="batch")
-    ap.add_argument("--timeout", type=float, default=120)
+    ap.add_argument("--timeout", type=float, default=45)
     args = ap.parse_args()
 
     run_id = str(uuid.uuid4())
@@ -148,21 +148,28 @@ def main() -> int:
         print("[FAIL] outbox ainda com pendências")
         ok = False
 
-    # fan-out por handler: soma das filas deve refletir o esperado
+    # fan-out por handler: a unidade na fila é envelope por (handler, lane), então
+    # o teste conta REGISTROS dentro das mensagens, não mensagens
     for handler, want in sorted(expected.items()):
         if want == 0:
             continue
         qname = f"treatment.{handler}.{args.lane}"
-
-        def got(qname=qname, want=want):
-            d = depth(qname)
-            return d if d >= want else None
-
-        if wait_until(got, args.timeout) is None:
-            print(f"[FAIL] {qname}: esperado {want}, recebido {depth(qname)}")
+        url = queue_url(qname)
+        got_records, messages = 0, 0
+        deadline = time.time() + args.timeout
+        while time.time() < deadline and got_records < want:
+            msgs = SQS.receive_message(QueueUrl=url, MaxNumberOfMessages=10, WaitTimeSeconds=2).get("Messages", [])
+            if not msgs:
+                continue
+            messages += len(msgs)
+            for m in msgs:
+                body = json.loads(m["Body"])
+                got_records += len(body.get("records", []))
+                SQS.delete_message(QueueUrl=url, ReceiptHandle=m["ReceiptHandle"])
+        status = "PASS" if got_records == want else "FAIL"
+        if status == "FAIL":
             ok = False
-        else:
-            print(f"[PASS] {qname}: {want} registros roteados")
+        print(f"[{status}] {qname}: {got_records}/{want} registros em {messages} envelope(s)")
 
     with conn.cursor() as cur:
         cur.execute("SELECT count(*) FROM outbox")
