@@ -22,6 +22,10 @@ versionado, execução desacoplada por handler × lane e medição de capacidade
 | F5 — carga plena e relatório | NOT RUN | — |
 
 Detalhe de cada critério de aceite em [`docs/resultados.md`](docs/resultados.md).
+Decisões e procedimento como issue: [ADR-001](https://github.com/ortizgui/motor-tratamentos/issues/1) ·
+[ADR-002](https://github.com/ortizgui/motor-tratamentos/issues/2) ·
+[ADR-003](https://github.com/ortizgui/motor-tratamentos/issues/3) ·
+[runbook](https://github.com/ortizgui/motor-tratamentos/issues/4).
 Como rodar neste ambiente: [`docs/runbook-local.md`](docs/runbook-local.md).
 
 ## Baseline (v9)
