@@ -1,0 +1,30 @@
+# segredos e ambiente
+.env
+.env.*
+!.env.example
+credentials*
+*.pem
+
+# build
+bin/
+obj/
+**/bin/
+**/obj/
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+
+# dados e evidências volumosas
+data/
+*.parquet
+*.csv.gz
+docs/evidencias/**/*.csv
+!docs/evidencias/**/.gitkeep
+reports/
+*.log
+
+# IDE
+.vscode/
+.idea/
+.DS_Store

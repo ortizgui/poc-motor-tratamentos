@@ -1,0 +1,86 @@
+# Infra da POC. Os serviços de aplicação estão em docker-compose.app.yml (F0).
+# Sem AWS real: SQS/S3 são do Ministack, RDS é postgres:16.
+name: motor-tratamentos
+
+services:
+  postgres:
+    image: postgres:16   # NOTA F0: fixar digest (`docker buildx imagetools inspect postgres:16`)
+    container_name: mt-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-motor}
+      POSTGRES_USER: ${POSTGRES_USER:-motor}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-motor}
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+    ports: ["5432:5432"]
+    volumes:
+      - ./sql:/docker-entrypoint-initdb.d:ro
+      - pgdata:/var/lib/postgresql/data
+    command:
+      - postgres
+      - -c
+      - max_connections=200
+      - -c
+      - shared_buffers=384MB
+      - -c
+      - effective_cache_size=1GB
+      - -c
+      - max_wal_size=2GB
+      - -c
+      - synchronous_commit=on
+      - -c
+      - log_min_duration_statement=200
+    mem_limit: 768m
+    memswap_limit: 768m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-motor} -d ${POSTGRES_DB:-motor}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ministack:
+    image: ministackorg/ministack:latest   # NOTA F0: fixar tag/digest
+    container_name: mt-ministack
+    environment:
+      GATEWAY_PORT: "4566"
+      LOG_LEVEL: INFO
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+    ports: ["4566:4566"]
+    mem_limit: 256m
+    memswap_limit: 256m
+    healthcheck:
+      # a imagem não tem curl/wget: usa o python embutido
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:4566/health', timeout=5).status==200 else 1)\""]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 15s
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    container_name: mt-prometheus
+    profiles: ["obs"]
+    ports: ["9090:9090"]
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - promdata:/prometheus
+    mem_limit: 192m
+    memswap_limit: 192m
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: mt-cadvisor
+    profiles: ["obs"]
+    ports: ["8080:8080"]
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    mem_limit: 96m
+    memswap_limit: 96m
+
+volumes:
+  pgdata:
+  promdata:

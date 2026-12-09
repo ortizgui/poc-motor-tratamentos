@@ -1,0 +1,64 @@
+# Serviços de aplicação — construídos na F0.
+# Orçamento de memória (T2): postgres 768 + ministack 256 + motor 192 + api 128
+# + 5 workers x 160 + prometheus 192 + cadvisor 96 = 2.432 MiB (host: ~2,9 GB livres).
+# T3 (9 workers) soma 3.040 MiB e exige host maior ou rodada reduzida rotulada.
+name: motor-tratamentos
+
+x-worker: &worker
+  build:
+    context: .
+    dockerfile: src/Workers/Dockerfile
+  env_file: [.env]
+  depends_on:
+    postgres: {condition: service_healthy}
+    ministack: {condition: service_healthy}
+  mem_limit: 160m
+  memswap_limit: 160m
+  restart: "no"
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: src/Api/Dockerfile
+    container_name: mt-api
+    env_file: [.env]
+    ports: ["8081:8080"]
+    depends_on:
+      ministack: {condition: service_healthy}
+    mem_limit: 128m
+    memswap_limit: 128m
+
+  motor:
+    build:
+      context: .
+      dockerfile: src/Motor/Dockerfile
+    container_name: mt-motor
+    env_file: [.env]
+    depends_on:
+      postgres: {condition: service_healthy}
+      ministack: {condition: service_healthy}
+    mem_limit: 192m
+    memswap_limit: 192m
+
+  # T2: um processo por handler, as duas lanes dentro (pools/limites internos por lane).
+  worker-map:
+    <<: *worker
+    container_name: mt-worker-map
+    environment: {WORKER_HANDLERS: "map_layout"}
+  worker-validate:
+    <<: *worker
+    container_name: mt-worker-validate
+    environment: {WORKER_HANDLERS: "validate_contract"}
+  worker-enrich:
+    <<: *worker
+    container_name: mt-worker-enrich
+    environment: {WORKER_HANDLERS: "enrich_lookup"}
+  worker-aggregate:
+    <<: *worker
+    container_name: mt-worker-aggregate
+    environment: {WORKER_HANDLERS: "aggregate_window"}
+  worker-dedupe:
+    <<: *worker
+    container_name: mt-worker-dedupe
+    environment: {WORKER_HANDLERS: "dedupe_upsert"}

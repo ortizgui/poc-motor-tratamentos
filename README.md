@@ -1,0 +1,55 @@
+# motor-tratamentos
+
+POC de um **motor único de classificação** para processamentos batch e online, com catálogo
+versionado, execução desacoplada por handler × lane e medição de capacidade — tudo em Docker
+(Postgres 16 + Ministack SQS/S3), sem conta AWS.
+
+- **Status:** scaffold (F0). Nenhum serviço de aplicação implementado ainda.
+- **Plano normativo:** [`docs/plano-v9.md`](docs/plano-v9.md)
+- **Metodologia de medição:** [`docs/metodologia.md`](docs/metodologia.md)
+- **Resultados (ACs):** [`docs/resultados.md`](docs/resultados.md)
+
+## Baseline (v9)
+
+| Cenário | Batch | Online | Objetivo |
+|---|---|---|---|
+| Smoke (S0) | 9.700 | 300 | oráculo e métricas |
+| Principal (S3) | 97.000 em t0 | 3.000 em 100 s (30/s) | concorrência real, 97/3 |
+| Confirmação (S4) | 291.000 em t0 | 9.000 em 300 s | proporcional |
+
+Vazão alvo: **700/s piso técnico, 750/s nominal, 1.000/s desejável** (somando lanes, eventos únicos).
+A janela de 4h para 10M batch exige 694,45 batch/s e **715,93 eventos/s** com o mix 97/3 simultâneo.
+
+## Estrutura
+
+```
+docker-compose.yml        # infra: postgres, ministack, prometheus/cadvisor (profile obs)
+docker-compose.app.yml    # api, motor, 5 workers (F0 constrói)
+sql/                      # 001_schema, 002_seed_catalog, 003_partitions
+config/treatments/        # catálogo versionado (5 tratamentos)
+scripts/                  # setup_queues, capacity_math, generate_batch, load_online,
+                          # autoscaler, run_scenario, collect, report
+src/{Api,Motor,Workers,Loader,Shared}
+tests/{unit,integration,contract,faults}
+docs/{plano-v9,metodologia,resultados,sizing-aws,evidencias}
+```
+
+## Quickstart (após F0)
+
+```bash
+cp .env.example .env
+make up            # postgres + ministack
+make queues        # 22 filas (11 + 11 DLQ) a partir do catálogo
+make psql
+```
+
+## Regras que não se negociam neste repo
+
+- **Um serviço Motor, uma implementação de `Classify`** para as duas lanes. Lane é metadado
+  operacional; `allowed_lanes` é elegibilidade, nunca uma segunda regra.
+- **Fila segue handler × lane**; tratamento é configuração versionada. Não se cria serviço por
+  configuração.
+- **Decisão + outbox no mesmo commit**; **inbox + efeito + estado terminal na mesma transação**;
+  confirmação no SQS só depois do commit.
+- **Idempotência por `event_id`**; identidade de entidade é `(source_system, source_id, business_date)`.
+- Toda conclusão do relatório é etiquetada: `medição local`, `hipótese` ou `extrapolação AWS`.

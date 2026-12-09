@@ -1,0 +1,28 @@
+{
+  "code": "enrich_lookup",
+  "version": 1,
+  "handler": "enrich_lookup",
+  "priority": 30,
+  "allowed_lanes": [
+    "online",
+    "batch"
+  ],
+  "batch_share": 0.2,
+  "online_share": 0.2,
+  "match_rules": {
+    "all": [
+      {
+        "field": "record_type",
+        "in": [
+          "customer",
+          "account"
+        ]
+      }
+    ]
+  },
+  "params": {
+    "lookup_table": "ref_customer",
+    "ref_version": "2026-12-01",
+    "on_miss": "reject"
+  }
+}

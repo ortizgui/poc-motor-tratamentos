@@ -1,0 +1,19 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: motor
+    static_configs: [{targets: ["motor:9464"]}]
+  - job_name: api
+    static_configs: [{targets: ["api:9464"]}]
+  - job_name: workers
+    static_configs:
+      - targets:
+          - "worker-map:9464"
+          - "worker-validate:9464"
+          - "worker-enrich:9464"
+          - "worker-aggregate:9464"
+          - "worker-dedupe:9464"
+  - job_name: cadvisor
+    static_configs: [{targets: ["cadvisor:8080"]}]

@@ -1,0 +1,34 @@
+{
+  "code": "validate_contract",
+  "version": 1,
+  "handler": "validate_contract",
+  "priority": 40,
+  "allowed_lanes": [
+    "online",
+    "batch"
+  ],
+  "batch_share": 0.2,
+  "online_share": 0.2,
+  "match_rules": {
+    "all": [
+      {
+        "field": "record_type",
+        "in": [
+          "payment",
+          "invoice"
+        ]
+      }
+    ]
+  },
+  "params": {
+    "required": [
+      "source_id",
+      "amount",
+      "business_date"
+    ],
+    "types": {
+      "amount": "decimal"
+    },
+    "amount_min": 0
+  }
+}

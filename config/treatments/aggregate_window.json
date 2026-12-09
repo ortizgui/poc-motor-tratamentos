@@ -1,0 +1,30 @@
+{
+  "code": "aggregate_window",
+  "version": 1,
+  "handler": "aggregate_window",
+  "priority": 20,
+  "allowed_lanes": [
+    "batch"
+  ],
+  "batch_share": 0.15,
+  "online_share": 0.0,
+  "match_rules": {
+    "all": [
+      {
+        "field": "record_type",
+        "in": [
+          "settlement_delta"
+        ]
+      }
+    ]
+  },
+  "params": {
+    "window": "1 hour",
+    "timezone": "America/Sao_Paulo",
+    "late_policy": "accept_within_24h",
+    "key_fields": [
+      "account_id",
+      "asset_id"
+    ]
+  }
+}

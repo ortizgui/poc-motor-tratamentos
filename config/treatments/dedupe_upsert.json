@@ -1,0 +1,31 @@
+{
+  "code": "dedupe_upsert",
+  "version": 1,
+  "handler": "dedupe_upsert",
+  "priority": 10,
+  "allowed_lanes": [
+    "online",
+    "batch"
+  ],
+  "batch_share": 0.1,
+  "online_share": 0.2,
+  "match_rules": {
+    "all": [
+      {
+        "field": "record_type",
+        "in": [
+          "custody_position"
+        ]
+      }
+    ]
+  },
+  "params": {
+    "entity_key": [
+      "source_system",
+      "source_id",
+      "business_date"
+    ],
+    "version_field": "source_version",
+    "on_conflict": "update_if_newer"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "code": "map_layout",
+  "version": 1,
+  "handler": "map_layout",
+  "priority": 50,
+  "allowed_lanes": [
+    "online",
+    "batch"
+  ],
+  "batch_share": 0.35,
+  "online_share": 0.4,
+  "match_rules": {
+    "all": [
+      {
+        "field": "record_type",
+        "in": [
+          "position",
+          "movement"
+        ]
+      }
+    ]
+  },
+  "params": {
+    "mapping": {
+      "pos_id": "position_id",
+      "acct": "account_id",
+      "qty": "quantity",
+      "val": "amount",
+      "dt": "reference_date"
+    },
+    "strict": true
+  }
+}
