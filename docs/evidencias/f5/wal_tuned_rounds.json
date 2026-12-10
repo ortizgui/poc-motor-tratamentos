@@ -1,0 +1,69 @@
+{
+  "cenario": "S3D",
+  "eventos_por_rodada": 203000,
+  "config": "worker batch ate 1.000 reg/tx; record sem PK redundante; fillfactor 80",
+  "rodadas": [
+    {
+      "round": 1,
+      "batch_completed_s": 36.15,
+      "batch_rec_s": 5532.5,
+      "online_under_saturation": {
+        "n": 962,
+        "p50": 173.8,
+        "p95": 989.3,
+        "p99": 1121.5,
+        "max": 1329.2
+      },
+      "wal_bytes_delta": 662459370,
+      "wal_records_delta": 4522684,
+      "wal_kb_evento": 3.19
+    },
+    {
+      "round": 2,
+      "batch_completed_s": 34.44,
+      "batch_rec_s": 5807.2,
+      "online_under_saturation": {
+        "n": 915,
+        "p50": 166.2,
+        "p95": 955.3,
+        "p99": 1106.3,
+        "max": 1218.9
+      },
+      "wal_bytes_delta": 581128281,
+      "wal_records_delta": 4495768,
+      "wal_kb_evento": 2.8
+    },
+    {
+      "round": 3,
+      "batch_completed_s": 40.38,
+      "batch_rec_s": 4952.9,
+      "online_under_saturation": {
+        "n": 1083,
+        "p50": 189.8,
+        "p95": 909.0,
+        "p99": 1102.6,
+        "max": 1336.1
+      },
+      "wal_bytes_delta": 629218815,
+      "wal_records_delta": 4553777,
+      "wal_kb_evento": 3.03
+    }
+  ],
+  "resumo": {
+    "p95_mediana": 955.3,
+    "p95_amplitude": [
+      909.0,
+      989.3
+    ],
+    "wal_kb_evento_mediana": 3.03,
+    "wal_kb_evento_amplitude": [
+      2.8,
+      3.19
+    ],
+    "batch_rec_s_mediana": 5532,
+    "comparacao_sem_tuning": {
+      "wal_kb_evento_mediana": 4.34,
+      "p95_mediana": 971.5
+    }
+  }
+}

@@ -22,9 +22,10 @@ WAL total das 3 rodadas: **2,41 GiB para 609.000 eventos**.
   o caminho completo. **Update não reduz WAL**: 1,97 KB/evento com 80% de updates contra 2,09 KB
   com 100% de inserts (mesma carga de 20k eventos).
 - **Depois do tuning de upsert** (PK redundante removida, `fillfactor=80`, worker batch acumulando
-  1.000 registros por transação): **2,78 KB/evento**, **−36%**. HOT subiu de 3,4% para 20,8%.
-  Vazão do lote não piorou (5.754 rec/s). p95 do online sob saturação não mudou (1.002 ms) — o WAL
-  total não era o único fator da cauda. Evidência: `evidencias/f5/wal_tuned.json`.
+  1.000 registros por transação): **3,03 KB/evento (mediana de 3 rodadas; 2,80–3,19)**, **−30%**.
+  HOT subiu de 3,4% para 20,8%. Vazão do lote não piorou (5.532 rec/s de mediana). p95 do online
+  sob saturação não mudou (955 ms) — o WAL total não era o único fator da cauda.
+  Evidência: `evidencias/f5/wal_tuned_rounds.json`.
 - **Dados persistidos** — separar o que é por evento do que é por entidade:
 
   | O que | Bytes/evento | Cresce com update? |
@@ -39,8 +40,8 @@ WAL total das 3 rodadas: **2,41 GiB para 609.000 eventos**.
 
 ## Projeção diária e mensal (10,3M eventos/dia)
 
-- **WAL: 45,7 GB/dia** no mix completo (1,37 TB/mês) e **28,6 GB/dia** após o tuning de upsert
-  (2,78 KB/evento). Faixa por handler: 2,0–4,3 KB/evento.
+- **WAL: 45,7 GB/dia** no mix completo (1,37 TB/mês) e **32,0 GB/dia** após o tuning de upsert
+  (3,03 KB/evento). Faixa por handler: 2,0–4,3 KB/evento.
 - **Storage: 5,8 GB/dia só das tabelas append-only** (não tem upsert que salve: cada evento é
   uma decisão auditável) **+ 0,73 GB por milhão de entidades novas por dia**.
   - 100% de entidades novas: ~13,4 GB/dia (o cenário medido)
