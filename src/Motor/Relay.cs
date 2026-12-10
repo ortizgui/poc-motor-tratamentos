@@ -70,7 +70,9 @@ public sealed class Relay(
                 await Task.Delay(500, ct);
             }
 
-            if (published == 0) await Task.Delay(100, ct);
+            // online é sensível a latência: um evento sozinho no outbox não pode esperar
+            // 100 ms de poll. batch não tem prazo por registro e pode dormir mais.
+            if (published == 0) await Task.Delay(lane == "online" ? 10 : 100, ct);
         }
     }
 }
