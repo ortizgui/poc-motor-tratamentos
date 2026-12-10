@@ -1,0 +1,70 @@
+{
+  "scenario": "S3D",
+  "batch_completed_s": 36.99,
+  "online_under_saturation": {
+    "n": 1000,
+    "p50": 178.4,
+    "p95": 788.9,
+    "p99": 994.4,
+    "max": 1227.5
+  },
+  "run_id": "abe8174c-6383-4fd0-b70f-638f61fc1373",
+  "seed": 44,
+  "batch_published": 200000,
+  "online_published": 3000,
+  "expected": 203000,
+  "reconciled": 203000,
+  "missing": 0,
+  "outbox_pending": 0,
+  "seconds": {
+    "publish": 4.05,
+    "total": 81.24
+  },
+  "throughput": {
+    "records_total_per_s": 2498.9,
+    "batch_per_s_processing": 5406.9,
+    "online_per_s": 37.89
+  },
+  "latency_ms": {
+    "batch_p50": 14198.7,
+    "batch_p95": 30324.8,
+    "batch_p99": 32423.3,
+    "batch_max": 32947.7,
+    "online_p50": 169.6,
+    "online_p95": 2871.7,
+    "online_p99": 4697.7,
+    "online_max": 5181.1,
+    "api_publish_p95": 8.8
+  },
+  "by_treatment": [
+    {
+      "code": "aggregate_window",
+      "status": "committed",
+      "n": 29821
+    },
+    {
+      "code": "dedupe_upsert",
+      "status": "committed",
+      "n": 20594
+    },
+    {
+      "code": "enrich_lookup",
+      "status": "committed",
+      "n": 40770
+    },
+    {
+      "code": "map_layout",
+      "status": "committed",
+      "n": 71344
+    },
+    {
+      "code": "validate_contract",
+      "status": "committed",
+      "n": 40471
+    }
+  ],
+  "decisions_by_lane": {
+    "batch": 200000,
+    "online": 3000
+  }
+}

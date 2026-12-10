@@ -1,0 +1,47 @@
+{
+  "events_per_round": 203000,
+  "rounds": [
+    {
+      "round": 1,
+      "before": {
+        "wal_records": 109890788,
+        "wal_bytes": 15286382149
+      },
+      "after": {
+        "wal_records": 115884946,
+        "wal_bytes": 16036834055
+      },
+      "delta_records": 5994158,
+      "delta_bytes": 750451906,
+      "bytes_per_event": 3696.8
+    },
+    {
+      "round": 2,
+      "before": {
+        "wal_records": 115884946,
+        "wal_bytes": 16036834055
+      },
+      "after": {
+        "wal_records": 121888875,
+        "wal_bytes": 16974291007
+      },
+      "delta_records": 6003929,
+      "delta_bytes": 937456952,
+      "bytes_per_event": 4618.0
+    },
+    {
+      "round": 3,
+      "before": {
+        "wal_records": 121888875,
+        "wal_bytes": 16974291007
+      },
+      "after": {
+        "wal_records": 127917009,
+        "wal_bytes": 17875794247
+      },
+      "delta_records": 6028134,
+      "delta_bytes": 901503240,
+      "bytes_per_event": 4440.9
+    }
+  ]
+}
