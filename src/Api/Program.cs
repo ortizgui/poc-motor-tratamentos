@@ -1,25 +1,23 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text.Json;
-using System.Threading.Channels;
 using Amazon.Runtime;
 using Amazon.SQS;
 using Amazon.SQS.Model;
 
-// Entrada online: aceita lotes pequenos, junta em envelope (linger/size) e publica em ingest.online.
-// Responde 202 só depois do SendMessage bem-sucedido — nada de aceitar antes de ser durável.
+// Entrada online: 1 evento = 1 mensagem SQS = 1 envelope de 1 registro.
+// Sem microbatch, sem linger: o evento não espera vizinho e o 202 só sai depois
+// de a publicação ser confirmada pelo SQS. Envelopar é estratégia da lane batch.
 
 var builder = WebApplication.CreateBuilder(args);
 
 static string? Env(string n) => Environment.GetEnvironmentVariable(n);
 
 builder.Logging.ClearProviders();
-builder.Logging.AddJsonConsole(o => o.JsonWriterOptions = new JsonWriterOptions { Indented = false });
+builder.Logging.AddJsonConsole(o => new JsonWriterOptions { Indented = false });
 
 var endpoint = Env("AWS_ENDPOINT_URL") ?? "http://ministack:4566";
 var queueName = Env("ONLINE_QUEUE") ?? "ingest.online";
-var lingerMs = int.TryParse(Env("API_LINGER_MS"), out var l) ? l : 20;
-var maxBatch = int.TryParse(Env("API_BATCH_SIZE"), out var b) ? b : 50;
 
 var sqs = new AmazonSQSClient(
     new BasicAWSCredentials(Env("AWS_ACCESS_KEY_ID") ?? "test", Env("AWS_SECRET_ACCESS_KEY") ?? "test"),
@@ -27,65 +25,7 @@ var sqs = new AmazonSQSClient(
 
 var app = builder.Build();
 var queueUrl = (await sqs.GetQueueUrlAsync(queueName)).QueueUrl;
-
-var pending = Channel.CreateUnbounded<(string RunId, JsonElement Record)>();
 var metrics = new ConcurrentDictionary<string, long>();
-
-_ = Task.Run(async () =>
-{
-    var buffer = new List<(string RunId, JsonElement Record)>(maxBatch);
-    var sw = Stopwatch.StartNew();
-    while (true)
-    {
-        var hasMore = await pending.Reader.WaitToReadAsync();
-        if (!hasMore) break;
-
-        while (buffer.Count < maxBatch && pending.Reader.TryRead(out var item))
-            buffer.Add(item);
-
-        // espera o linger para juntar mais (não bloqueia se já encheu)
-        while (buffer.Count < maxBatch && sw.ElapsedMilliseconds < lingerMs)
-        {
-            if (pending.Reader.TryRead(out var more)) { buffer.Add(more); continue; }
-            await Task.Delay(1);
-        }
-
-        if (buffer.Count == 0) { sw.Restart(); continue; }
-
-        // cada envelope carrega o run_id do primeiro registro; todos do mesmo lote vêm da mesma chamada
-        var runId = buffer[0].RunId;
-        var envelope = new
-        {
-            envelope_id = Guid.NewGuid().ToString(),
-            run_id = runId,
-            lane = "online",
-            schema_version = "v1",
-            accepted_at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-            records = buffer.Select(x => x.Record).ToArray(),
-        };
-
-        try
-        {
-            var t0 = Stopwatch.GetTimestamp();
-            await sqs.SendMessageAsync(new SendMessageRequest
-            {
-                QueueUrl = queueUrl,
-                MessageBody = JsonSerializer.Serialize(envelope),
-            });
-            var ms = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
-            metrics.AddOrUpdate("api_publish_ms_total", (long)ms, (_, v) => v + (long)ms);
-            metrics.AddOrUpdate("api_envelopes_total", 1, (_, v) => v + 1);
-            metrics.AddOrUpdate("api_records_total", buffer.Count, (_, v) => v + buffer.Count);
-        }
-        catch
-        {
-            metrics.AddOrUpdate("api_publish_failures_total", 1, (_, v) => v + 1);
-        }
-
-        buffer.Clear();
-        sw.Restart();
-    }
-});
 
 app.MapPost("/v1/process", async (HttpRequest request) =>
 {
@@ -99,13 +39,64 @@ app.MapPost("/v1/process", async (HttpRequest request) =>
         ? rv.GetString()!
         : Env("API_RUN_ID") ?? Guid.NewGuid().ToString();
 
-    foreach (var r in records) pending.Writer.TryWrite((runId, r));
+    if (records.Count == 0) return Results.Accepted(value: new { accepted = 0, run_id = runId });
+
+    var acceptedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    var failed = new List<string>();
+    var sw = Stopwatch.StartNew();
+
+    // SendMessageBatch só para amortizar o round-trip HTTP: cada entry continua sendo
+    // UMA mensagem com UM registro. Falha parcial não vira 202.
+    foreach (var chunk in records.Chunk(10))
+    {
+        var entries = new List<SendMessageBatchRequestEntry>(chunk.Length);
+        var ids = new List<string>(chunk.Length);
+        foreach (var r in chunk)
+        {
+            var eventId = r.TryGetProperty("event_id", out var e) ? e.GetString() ?? "" : "";
+            var envelope = new
+            {
+                envelope_id = Guid.NewGuid().ToString(),
+                run_id = runId,
+                lane = "online",
+                schema_version = "v1",
+                accepted_at = acceptedAt,
+                records = new[] { r },
+            };
+            entries.Add(new SendMessageBatchRequestEntry(eventId, JsonSerializer.Serialize(envelope)));
+            ids.Add(eventId);
+        }
+
+        try
+        {
+            var resp = await sqs.SendMessageBatchAsync(new SendMessageBatchRequest
+            {
+                QueueUrl = queueUrl,
+                Entries = entries,
+            });
+            if (resp.Failed is { Count: > 0 })
+                failed.AddRange(resp.Failed.Select(f => f.Id));
+        }
+        catch (Exception ex)
+        {
+            app.Logger.LogError(ex, "publicacao online falhou para {N} registros", chunk.Length);
+            failed.AddRange(ids);
+        }
+    }
+
     metrics.AddOrUpdate("api_requests_total", 1, (_, v) => v + 1);
+    metrics.AddOrUpdate("api_records_total", records.Count - failed.Count, (_, v) => v + records.Count - failed.Count);
+    metrics.AddOrUpdate("api_publish_ms_total", (long)sw.Elapsed.TotalMilliseconds, (_, v) => v + (long)sw.Elapsed.TotalMilliseconds);
+    metrics.AddOrUpdate("api_failed_records_total", failed.Count, (_, v) => v + failed.Count);
+
+    if (failed.Count > 0)
+        return Results.Json(new { accepted = records.Count - failed.Count, failed, run_id = runId },
+            statusCode: StatusCodes.Status503ServiceUnavailable);
 
     return Results.Accepted(value: new { accepted = records.Count, run_id = runId });
 });
 
-app.MapGet("/health", () => Results.Ok(new { status = "ok", pending = pending.Reader.Count }));
+app.MapGet("/health", () => Results.Ok(new { status = "ok", pending = 0 }));
 
 app.MapGet("/metrics", () =>
 {
