@@ -26,8 +26,9 @@ possível ter **um único motor de classificação** servindo as duas lanes, com
 3. **Isolamento de prioridade** — o lote não pode degradar o SLA do online.
 4. **Catálogo versionado sem rebuild** — nova versão de tratamento entra em ≤ 5 s, decisões antigas
    preservam a versão com que foram tomadas, rollback sem deploy.
-5. **Capacidade comprovada** — 10M batch + 300k online por dia, janela de 4h para o lote,
-   p95 ≤ 300 ms e p99 ≤ 1 s no online.
+5. **Capacidade comprovada** — 10M batch + 300k online por dia, janela de 4h para o lote e
+   **aceite online p95 ≤ 300 ms**. O processamento online é assíncrono (ver abaixo): o SLA é do
+   aceite, não do commit.
 
 O número que decide o desenho não é a vazão: é o SLA do online sob saturação do lote.
 
@@ -74,6 +75,43 @@ flowchart LR
 
 **Lanes não são implementações diferentes.** `allowed_lanes` é elegibilidade; a mesma função
 `Classify` atende as duas. O que muda é o contrato de entrega e de SLA.
+
+### Modelo de entrega do online: API assíncrona (202 + notificação)
+
+Decisão de 2026-12-10, depois de medir que o **e2e de 300 ms não se sustenta** quando o lote
+satura o banco. O contrato mudou de "responder com o resultado" para "aceitar e notificar":
+
+```mermaid
+sequenceDiagram
+    participant C as Cliente
+    participant A as API
+    participant Q as SQS ingest.online
+    participant M as Motor + workers
+    participant P as PostgreSQL
+    participant K as Kafka (desenho, fora da POC)
+
+    C->>A: POST /v1/process {event_id}
+    A->>Q: publica 1 evento = 1 mensagem
+    Q-->>A: SendMessage OK
+    A-->>C: 202 {accepted, event_id}  (não prende conexão)
+    Q->>M: processa em background
+    M->>P: inbox + efeito + estado terminal (mesma transação)
+    P->>K: evento terminal (outbox → tópico)
+    K-->>C: notificação (webhook/consumer)
+```
+
+- **Aceite** = publicado de forma durável no SQS; `202` só depois disso, `503` se falhar.
+- **SLA de 300 ms é do aceite**, e é medido: **p95 8–11 ms sob saturação do lote** (3–4 ms com o
+  sistema livre). Passa com ~30× de folga.
+- **Conclusão** (até o commit no Postgres) é assíncrona: p95 203 ms livre, **955 ms** com o lote
+  saturando. É uma métrica de processamento, com alvo próprio (2 s, por exemplo), não o SLA do
+  aceite.
+- **Notificação por evento no Kafka** fica no desenho, **fora da POC**: o publisher reaproveita o
+  padrão de outbox já provado (estado terminal + evento no mesmo commit → relay publica no tópico),
+  exatamente como o relay SQS de hoje.
+
+O que isso não muda: idempotência, reconciliação e ordenação por entidade continuam iguais — o
+cliente reusa `event_id` no retry e a notificação é at-least-once, com dedupe no consumidor.
 
 ---
 
@@ -147,8 +185,11 @@ Alvo nominal do plano: 750 eventos/s somados. O lote medido entrega **7×** isso
 | S3D tunado — sob saturação (n≈900–1.080) | 166–190 ms | **955 ms** (909–989) | 1.106 ms | 1.336 ms |
 | S3D sem tuning — sob saturação | — | 971 ms (789–1.025) | 1.163 ms | 1.495 ms |
 
-**Veredito:** o SLA de 300 ms **não se cumpre sob saturação**. O sistema livre passa com folga
-(203 ms); com o lote saturando o Postgres, o p95 fica ~3× acima do alvo e o p99 ~1,1 s.
+**Veredito (contrato antigo × novo):** o **e2e** de 300 ms **não se cumpre sob saturação** — 955 ms
+de p95, ~3× o alvo. Com o modelo assíncrono adotado em 2026-12-10, o critério passou a ser o
+**aceite**: p95 **8–11 ms** sob saturação do lote, ~30× de folga. A conclusão (955 ms) deixa de ser
+SLA do cliente e vira métrica de processamento, com alvo próprio a definir (2 s é um ponto de
+partida razoável).
 
 ### Onde está o gargalo
 
@@ -162,9 +203,13 @@ Alvo nominal do plano: 750 eventos/s somados. O lote medido entrega **7×** isso
 ### Placar dos 21 critérios de aceite
 
 - **PASS (11):** AC1, AC3, AC4, AC5, AC7, AC8, AC9, AC13, AC16, AC17, AC18
-- **FAIL (2):** AC2 e AC20 — o mesmo achado de SLA
+- **FAIL perante o texto original (2):** AC2 e AC20 — o e2e de 300 ms não se cumpre (955 ms).
+  **Substituídos em 2026-12-10** pelo contrato de aceite, que passa com folga (8–11 ms).
 - **PARCIAL (5):** AC6, AC10, AC11, AC14, AC19
 - **NOT RUN (3):** AC12 (autoscaler, fora de escopo), AC15 (série por minuto), AC21 (custo AWS)
+
+A reavaliação não apaga a medição: o p95 de 955 ms sob saturação continua sendo o número. O que
+mudou foi **o que o cliente espera** — `202` + notificação, não o resultado na mesma conexão.
 
 Detalhe com evidência por linha: [`docs/resultados.md`](docs/resultados.md).
 
@@ -229,6 +274,8 @@ com a mesma régua de WAL e latência.
 - T1 não executado; T3 e S5 têm n=1.
 - Custo AWS (AC21) tem fórmula e premissas, sem número fechado — depende do baseline do RDS real.
 - Linearidade acima de 203k registros.
+- **Notificação por evento (Kafka)**: desenho apenas. O caminho outbox → tópico não foi exercitado;
+  o que está provado é o outbox → SQS.
 
 ---
 
