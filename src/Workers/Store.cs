@@ -4,15 +4,24 @@ using NpgsqlTypes;
 namespace Workers;
 
 /// <summary>
-/// Grava o lote inteiro em UMA transação: inbox(event_id) + efeito + estado terminal.
+/// Grava um grupo de envelopes em UMA transação: inbox(event_id) + efeito + estado terminal.
 /// Idempotência: quem já está no inbox não reaplica efeito (o insert em inbox devolve só os novos).
+/// O grupo vem do HandlerConsumer e é sempre do mesmo (run, treatment, lane); no batch ele
+/// acumula até N envelopes para amortizar commit/fsync.
 /// </summary>
 public sealed class Store(NpgsqlDataSource db, ILogger<Store> log)
 {
-    public async Task<(int inserted, int duplicated)> WriteAsync(
-        EnvelopeMessage envelope, string handler, IReadOnlyList<Outcome> outcomes, CancellationToken ct)
+    public async Task<(int inserted, int duplicated, int recordIns, int recordUpd)> WriteAsync(
+        IReadOnlyList<(EnvelopeMessage Env, IReadOnlyList<Outcome> Outcomes)> batch,
+        string handler, CancellationToken ct)
     {
-        if (outcomes.Count == 0) return (0, 0);
+        if (batch.Count == 0) return (0, 0, 0, 0);
+
+        var head = batch[0].Env;
+        var outcomes = batch.SelectMany(b => b.Outcomes).ToList();
+        if (outcomes.Count == 0) return (0, 0, 0, 0);
+
+        var runId = Guid.Parse(head.RunId);
 
         var missingCustomers = await MissingCustomersAsync(outcomes, handler, ct);
         if (missingCustomers.Count > 0)
@@ -63,13 +72,13 @@ public sealed class Store(NpgsqlDataSource db, ILogger<Store> log)
         }
 
         // inbox: só os event_id novos entram em new_ids
-        var inserted = await Exec(conn, tx,
+        await Exec(conn, tx,
             "WITH ins AS (" +
             "  INSERT INTO inbox (event_id, run_id, handler)" +
             "  SELECT event_id, @run, @handler FROM stg_in" +
             "  ON CONFLICT (event_id) DO NOTHING RETURNING event_id)" +
             " INSERT INTO new_ids (event_id) SELECT event_id FROM ins", ct,
-            ("run", Guid.Parse(envelope.RunId)), ("handler", handler));
+            ("run", runId), ("handler", handler));
 
         var newCount = await Scalar(conn, tx, "SELECT count(*) FROM new_ids", ct);
 
@@ -78,27 +87,43 @@ public sealed class Store(NpgsqlDataSource db, ILogger<Store> log)
             " SELECT s.event_id, @run, @code, @ver, @lane, s.status, s.error_code" +
             " FROM stg_in s JOIN new_ids n USING (event_id)" +
             " ON CONFLICT (event_id) DO NOTHING", ct,
-            ("run", Guid.Parse(envelope.RunId)), ("code", envelope.TreatmentCode),
-            ("ver", envelope.TreatmentVersion), ("lane", envelope.Lane));
+            ("run", runId), ("code", head.TreatmentCode),
+            ("ver", head.TreatmentVersion), ("lane", head.Lane));
 
-        await Exec(conn, tx,
-            // DISTINCT ON escolhe a revisão vencedora dentro do lote: sem isso o Postgres
-            // rejeita "ON CONFLICT DO UPDATE cannot affect row a second time"
-            "INSERT INTO record (record_uid, run_id, source_system, source_id, source_version, business_date," +
+        // Contagem exata de insert vs update sem tocar em coluna de sistema (xmax não é legível
+        // via Npgsql neste formato): INSERT ... DO NOTHING e depois UPDATE set-based.
+        // O UPDATE não pega o que acabou de ser inserido (versão igual, não maior).
+        var src = " WITH src AS ("
+            + " SELECT DISTINCT ON (s.source_system, s.source_id, s.business_date)"
+            + " s.event_id, s.source_system, s.source_id, s.source_version, s.business_date, s.amount, s.payload, s.canonical"
+            + " FROM stg_in s JOIN new_ids n USING (event_id)"
+            + " WHERE s.status = 'committed'"
+            + " ORDER BY s.source_system, s.source_id, s.business_date, s.source_version DESC) ";
+
+        var recordIns = (int)await Scalar(conn, tx, src +
+            " , ins AS (" +
+            " INSERT INTO record (record_uid, run_id, source_system, source_id, source_version, business_date," +
             " treatment_code, treatment_version, lane, amount, payload)" +
-            " SELECT DISTINCT ON (s.source_system, s.source_id, s.business_date)" +
-            " s.event_id, @run, s.source_system, s.source_id, s.source_version, s.business_date," +
-            " @code, @ver, @lane, s.amount," +
-            " jsonb_build_object('original', s.payload, 'canonical', s.canonical)" +
-            " FROM stg_in s JOIN new_ids n USING (event_id)" +
-            " WHERE s.status = 'committed'" +
-            " ORDER BY s.source_system, s.source_id, s.business_date, s.source_version DESC" +
-            " ON CONFLICT (source_system, source_id, business_date) DO UPDATE" +
-            "   SET amount = EXCLUDED.amount, source_version = EXCLUDED.source_version," +
-            "       payload = EXCLUDED.payload, committed_at = now()" +
-            "   WHERE EXCLUDED.source_version > record.source_version", ct,
-            ("run", Guid.Parse(envelope.RunId)), ("code", envelope.TreatmentCode),
-            ("ver", envelope.TreatmentVersion), ("lane", envelope.Lane));
+            " SELECT event_id, @run, source_system, source_id, source_version, business_date," +
+            " @code, @ver, @lane, amount, jsonb_build_object('original', payload, 'canonical', canonical)" +
+            " FROM src" +
+            " ON CONFLICT (source_system, source_id, business_date) DO NOTHING" +
+            " RETURNING 1)" +
+            " SELECT count(*) FROM ins", ct,
+            ("run", runId), ("code", head.TreatmentCode),
+            ("ver", head.TreatmentVersion), ("lane", head.Lane));
+
+        var recordUpd = (int)await Scalar(conn, tx, src +
+            " , upd AS (" +
+            " UPDATE record r SET amount = src.amount, source_version = src.source_version," +
+            "   payload = jsonb_build_object('original', src.payload, 'canonical', src.canonical)," +
+            "   committed_at = now()" +
+            " FROM src" +
+            " WHERE r.source_system = src.source_system AND r.source_id = src.source_id" +
+            "   AND r.business_date = src.business_date" +
+            "   AND src.source_version > r.source_version" +
+            " RETURNING 1)" +
+            " SELECT count(*) FROM upd", ct);
 
         if (handler == "aggregate_window")
         {
@@ -121,8 +146,8 @@ public sealed class Store(NpgsqlDataSource db, ILogger<Store> log)
         }
 
         await tx.CommitAsync(ct);
-        Metrics.Inc("worker_records_total", envelope.Lane, handler, newCount);
-        return ((int)newCount, outcomes.Count - (int)newCount);
+        Metrics.Inc("worker_records_total", head.Lane, handler, newCount);
+        return ((int)newCount, outcomes.Count - (int)newCount, recordIns, recordUpd);
     }
 
     private async Task<HashSet<string>> MissingCustomersAsync(
@@ -155,9 +180,21 @@ public sealed class Store(NpgsqlDataSource db, ILogger<Store> log)
         return await cmd.ExecuteNonQueryAsync(ct);
     }
 
-    private static async Task<long> Scalar(NpgsqlConnection conn, NpgsqlTransaction tx, string sql, CancellationToken ct)
+    private static async Task<long> Scalar(NpgsqlConnection conn, NpgsqlTransaction tx, string sql,
+        CancellationToken ct, params (string Name, object Value)[] args)
     {
         await using var cmd = new NpgsqlCommand(sql, conn, tx);
+        foreach (var (name, value) in args) cmd.Parameters.AddWithValue(name, value);
         return (long)(await cmd.ExecuteScalarAsync(ct) ?? 0L);
+    }
+
+    private static async Task<(int, int)> Scalar2(NpgsqlConnection conn, NpgsqlTransaction tx, string sql,
+        CancellationToken ct, params (string Name, object Value)[] args)
+    {
+        await using var cmd = new NpgsqlCommand(sql, conn, tx);
+        foreach (var (name, value) in args) cmd.Parameters.AddWithValue(name, value);
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        if (!await r.ReadAsync(ct)) return (0, 0);
+        return (r.GetInt32(0), r.GetInt32(1));
     }
 }

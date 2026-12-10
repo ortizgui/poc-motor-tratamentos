@@ -1,0 +1,38 @@
+{
+  "objetivo": "medir o efeito de (1) worker batch acumulando ate 1.000 registros por transacao, (2) PK redundante removida, (3) fillfactor 80 nas particoes de record, (4) contagem insert/update",
+  "metodo": "S3D (200k batch + 3k online em 60s), pg_stat_wal antes/depois, mesma imagem base, uma rodada",
+  "antes": {
+    "referencia": "3 rodadas com envelope de 200 e PK + fillfactor 100",
+    "p95_online_saturacao_ms": {"r1": 971.5, "r2": 788.9, "r3": 1025.4, "mediana": 971.5},
+    "wal_kb_evento": {"r1": 3.61, "r2": 4.51, "r3": 4.34, "mediana": 4.34},
+    "wal_records_evento": 29.5,
+    "hot_pct": 3.4
+  },
+  "depois": {
+    "wal_bytes_delta": 578636760,
+    "wal_records_delta": 4491638,
+    "eventos": 203000,
+    "wal_kb_evento": 2.78,
+    "wal_records_evento": 22.1,
+    "batch_completed_s": 34.76,
+    "batch_rec_s": 5753.7,
+    "p95_online_saturacao_ms": 1002.3,
+    "p99_online_saturacao_ms": 1179.2,
+    "n_saturacao": 887,
+    "hot_pct": 20.8,
+    "dead_tup": 0,
+    "storage_total_mb": 304,
+    "storage_b_evento": 1500
+  },
+  "delta": {
+    "wal_por_evento_pct": -35.9,
+    "wal_records_por_evento_pct": -25.1,
+    "throughput": "+6% vs mediana das rodadas (5.754 vs 5.407 rec/s)",
+    "p95_online": "sem mudanca dentro da faixa (1.002 vs mediana 971; faixa 789-1.025)",
+    "hot": "3,4% -> 20,8%",
+    "storage": "+6% (fillfactor reserva espaco na pagina)"
+  },
+  "achado": "RETURNING (xmax = 0) do POC de parquet falha no Npgsql quando o INSERT e ... SELECT dentro de CTE: 'cannot retrieve a system column in this context'. Substituido por INSERT ... DO NOTHING + UPDATE set-based em dois statements, que tambem da contagem exata (inserted / updated / skipped).",
+  "conclusao": "WAL por evento caiu 36% e a vazao do lote nao piorou; o p95 do online nao mudou, entao WAL total nao era o unico fator da cauda (sobra entrega SQS + checkpoint).",
+  "ressalva": "uma rodada; os tres efeitos (merge 1.000, PK removida, fillfactor) foram aplicados juntos e nao isolados"
+}
