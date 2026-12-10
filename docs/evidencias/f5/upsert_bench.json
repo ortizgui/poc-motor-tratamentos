@@ -1,0 +1,31 @@
+{
+  "objetivo": "medir o caminho de upsert: insert-only vs update-heavy, WAL, storage e vazao",
+  "metodo": "20.000 eventos por caso, envelopes de 200 em ingest.batch, handler map_layout; pg_stat_wal antes/depois; TRUNCATE entre casos",
+  "casos": [
+    {"caso": "insert-only", "eventos": 20000, "chaves": 20000, "versoes": 1, "rec_s": 4837, "wal_kb_evento": 2.09, "storage_mb": 14.7, "storage_b_evento": 734, "record_rows": 20000, "dead_tup": 0},
+    {"caso": "update-heavy 5x", "eventos": 20000, "chaves": 4000, "versoes": 5, "rec_s": 5025, "wal_kb_evento": 1.97, "storage_mb": 13.7, "storage_b_evento": 687, "record_rows": 4000, "dead_tup": 13219},
+    {"caso": "mix 4x (5k chaves)", "eventos": 20000, "chaves": 5000, "versoes": 4, "rec_s": 4944, "wal_kb_evento": 2.14, "storage_mb": 14.0, "storage_b_evento": 699, "record_rows": 5000, "dead_tup": 15376}
+  ],
+  "conclusoes": [
+    "upsert funciona: 20k eventos sobre 4k chaves deixam 4k linhas em record, nao 20k",
+    "update nao reduz WAL (1,97 vs 2,09 KB/evento): inbox/decision/treatment_result/outbox sao append-only por event_id",
+    "update nao custa throughput: 5.025 rec/s com 80% de updates vs 4.837 com 100% de inserts",
+    "disco sobe quase igual durante a carga (13,7 vs 14,7 MB) por dead tuple; espaco volta com vacuum, mas o high-water mark fica"
+  ],
+  "hot_updates_reais": {
+    "medido_em": "record_20261210 apos as rodadas S3D",
+    "n_tup_upd": 31000,
+    "n_tup_hot_upd": 1043,
+    "hot_pct": 3.4,
+    "causa": "fillfactor 100 nas particoes; sem espaco livre na pagina o update sempre gera nova tupla + entrada de indice"
+  },
+  "micro_teste_fillfactor": {
+    "metodo": "tabela com mesmo formato (PK + unique + jsonb), 20k linhas, 3 passes de update; WAL por pg_wal_lsn_diff",
+    "resultados": [
+      {"fillfactor": 100, "wal_update_kb_por_linha": [0.31, 0.31, 0.31], "hot_pct": 0.2},
+      {"fillfactor": 80, "wal_update_kb_por_linha": [0.26, 0.22, 0.19], "hot_pct": 41.3},
+      {"fillfactor": 70, "wal_update_kb_por_linha": [0.22, 0.16, 0.14], "hot_pct": null}
+    ],
+    "leitura": "fillfactor 80 corta WAL de update em 15-40%; no pipeline inteiro o record e ~15-20% do WAL, entao o ganho total fica na casa de 5-8% — nao resolve o SLA, reduz bloat e IOPS"
+  }
+}

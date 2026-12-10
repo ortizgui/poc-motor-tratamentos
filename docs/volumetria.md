@@ -17,26 +17,43 @@ WAL total das 3 rodadas: **2,41 GiB para 609.000 eventos**.
 
 ## Por evento (medido, com índices)
 
-- **WAL: 4,34 KB/evento** (faixa 3,61–4,51). O gate F1 mediu 2,4 KB em escrita isolada —
-  subestimou ~80% porque não incluía inbox/outbox/treatment_result nem índices no caminho completo.
-- **Dados persistidos: ~1,42 KB/evento**
-  - `record` (partição por business_date): 817 B
-  - `inbox`: 123 B
-  - `decision`: 160 B
-  - `treatment_result`: 160 B
-  - `outbox` (por envelope, diluído por evento): 118 B
-  - agregados (`aggregate_contribution` + `aggregate_result`): 40 B
-- **Mensagens SQS**
-  - batch: 1 mensagem por envelope de 200 → **1 msg / 200 eventos**
-  - online: **1 msg / evento** (decisão de 2026-12-09: envelopar é exclusivo do batch)
+- **WAL: 4,34 KB/evento** no mix completo (faixa 3,61–4,51) e **2,09 KB/evento** em carga só de
+  `map_layout` — o custo depende do handler. O gate F1 mediu 2,4 KB em escrita isolada e subestimou
+  o caminho completo. **Update não reduz WAL**: 1,97 KB/evento com 80% de updates contra 2,09 KB
+  com 100% de inserts (mesma carga de 20k eventos).
+- **Dados persistidos** — separar o que é por evento do que é por entidade:
+
+  | O que | Bytes/evento | Cresce com update? |
+  |---|---:|---|
+  | `inbox` | 123 | **sim** (um event_id por evento) |
+  | `decision` | 160 | **sim** |
+  | `treatment_result` | 160 | **sim** |
+  | `outbox` (por envelope) | 118 | **sim** |
+  | agregados | 40 | sim (só eventos de `aggregate_window`) |
+  | **subtotal append-only** | **~567** | **sempre cresce** |
+  | `record` (entidade) | 734–817 | **não** (upsert por `source_system, source_id, business_date`) |
 
 ## Projeção diária e mensal (10,3M eventos/dia)
 
-- **WAL: 45,7 GB/dia** → 1,37 TB/mês (reciclado, mas é o I/O e o volume de archive/backup)
-- **Storage novo: 14,6 GB/dia** → **439 GB/mês** sem retenção
+- **WAL: 45,7 GB/dia** no mix completo (1,37 TB/mês). Faixa por handler: 2,0–4,3 KB/evento.
+- **Storage: 5,8 GB/dia só das tabelas append-only** (não tem upsert que salve: cada evento é
+  uma decisão auditável) **+ 0,73 GB por milhão de entidades novas por dia**.
+  - 100% de entidades novas: ~13,4 GB/dia (o cenário medido)
+  - 20% novas (80% atualização): ~7,3 GB/dia
+  - 5% novas: ~6,2 GB/dia
+- **Blast radius do update**: atualização gera dead tuple. No teste 5x (20k eventos / 4k chaves),
+  13.219 dead tuples e o disco subiu praticamente o mesmo do insert (13,7 vs 14,7 MB) até o vacuum.
+  Espaço volta, mas o high-water mark e o bloat ficam — autovacuum tem que acompanhar.
 - **SQS: 350.000 mensagens/dia** (50k batch + 300k online)
 - **Commits: ≥350.000/dia** (um por envelope batch, um por evento online)
 - **Requisições SQS faturáveis** (send + receive + delete, ~2 por mensagem + long-poll vazio): ~21–23M/mês ≈ **US$ 8–10/mês** a US$ 0,40/M
+
+### Steady state com retenção
+
+As tabelas append-only são o que cresce para sempre. Com **retenção de 7 dias** em
+`inbox/decision/treatment_result/outbox`: ~40 GB em regime + a tabela `record`
+(que cresce por entidade, não por evento) + agregados. Sem retenção: ~400 GB/mês no pior caso
+(100% de entidades novas) e ~220 GB/mês com 80% de updates.
 
 ## O que isso implica
 
