@@ -1,0 +1,64 @@
+{
+  "scenario": "S2",
+  "batch_completed_s": null,
+  "online_under_saturation": {
+    "n": 0,
+    "p50": 0.0,
+    "p95": 0.0,
+    "p99": 0.0,
+    "max": 0
+  },
+  "run_id": "7d0737fb-46e2-49c3-8fc3-cd8ae3175b9f",
+  "seed": 42,
+  "batch_published": 0,
+  "online_published": 3000,
+  "expected": 3000,
+  "reconciled": 3000,
+  "missing": 0,
+  "outbox_pending": 0,
+  "seconds": {
+    "publish": 0.0,
+    "total": 123.94
+  },
+  "throughput": {
+    "records_total_per_s": 24.2,
+    "batch_per_s_processing": 0.0,
+    "online_per_s": 24.61
+  },
+  "latency_ms": {
+    "batch_p50": 0.0,
+    "batch_p95": 0.0,
+    "batch_p99": 0.0,
+    "batch_max": 0,
+    "online_p50": 167.2,
+    "online_p95": 254.3,
+    "online_p99": 285.8,
+    "online_max": 382.2,
+    "api_publish_p95": 11.4
+  },
+  "by_treatment": [
+    {
+      "code": "dedupe_upsert",
+      "status": "committed",
+      "n": 388
+    },
+    {
+      "code": "enrich_lookup",
+      "status": "committed",
+      "n": 704
+    },
+    {
+      "code": "map_layout",
+      "status": "committed",
+      "n": 1166
+    },
+    {
+      "code": "validate_contract",
+      "status": "committed",
+      "n": 742
+    }
+  ],
+  "decisions_by_lane": {
+    "online": 3000
+  }
+}

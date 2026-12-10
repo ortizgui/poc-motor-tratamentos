@@ -262,6 +262,8 @@ def run(scenario: str, batch_n: int, online_n: int, online_window_s: float,
 SCENARIOS = {
     "S0": dict(batch_n=9_700, online_n=300, online_window_s=180),
     "S1": dict(batch_n=97_000, online_n=0, online_window_s=0),
+    # S2: baseline puro de latencia online, 30/s sem lote (plano v9 §7)
+    "S2": dict(batch_n=0, online_n=3_000, online_window_s=100),
     "S3": dict(batch_n=97_000, online_n=3_000, online_window_s=240),
     # S3-denso: lote grande o bastante para saturar enquanto a rampa online acontece
     "S3D": dict(batch_n=200_000, online_n=3_000, online_window_s=60),
@@ -274,6 +276,6 @@ if __name__ == "__main__":
     ap.add_argument("--out")
     a = ap.parse_args()
     cfg = SCENARIOS[a.scenario]
-    seed = a.seed if a.seed is not None else {"S0": 40, "S1": 41, "S3": 43, "S3D": 44}[a.scenario]
+    seed = a.seed if a.seed is not None else {"S0": 40, "S1": 41, "S2": 42, "S3": 43, "S3D": 44}[a.scenario]
     r = run(a.scenario, cfg["batch_n"], cfg["online_n"], cfg["online_window_s"], seed, a.out)
     raise SystemExit(0 if r["missing"] == 0 else 1)
