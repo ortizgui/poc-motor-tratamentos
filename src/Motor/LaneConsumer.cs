@@ -107,7 +107,7 @@ public sealed class LaneConsumer(
                 await using var conn = await db.OpenConnectionAsync(ct);
                 await using (var tx = await conn.BeginTransactionAsync(ct))
                 {
-                    await outbox.PersistDecisionsAsync(conn, tx, envelope, classified, ct);
+                    await outbox.PersistDecisionsAsync(conn, tx, envelope, classified, snapshot.Version, ct);
                     await tx.CommitAsync(ct);
                 }
 

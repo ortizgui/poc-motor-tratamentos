@@ -14,7 +14,7 @@ public sealed class OutboxStore(NpgsqlDataSource db)
     public async Task<int> PersistDecisionsAsync(
         NpgsqlConnection conn, NpgsqlTransaction tx, Envelope envelope,
         IReadOnlyList<(JsonElement Record, TreatmentDef Treatment)> classified,
-        CancellationToken ct)
+        long configVersion, CancellationToken ct)
     {
         if (classified.Count == 0) return 0;
 
@@ -44,7 +44,7 @@ public sealed class OutboxStore(NpgsqlDataSource db)
                 p[3].Value = t.Code;
                 p[4].Value = t.Version;
                 p[5].Value = t.Handler;
-                p[6].Value = 1L;
+                p[6].Value = configVersion;
                 await cmd.ExecuteNonQueryAsync(ct);
             }
         }

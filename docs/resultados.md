@@ -11,7 +11,7 @@ Regra: nenhum AC é marcado PASS sem o artefato de evidência correspondente ver
 | AC4 | reconciliação por ID, sem pendência | **PASS** — `treatment_result` bate 100% com o publicado em todos os cenários | `evidencias/f4/*.json`, `f3/workers_e2e.log` |
 | AC5 | idempotência vs oráculo | **PASS** — replay do lote inteiro não altera contagem, soma nem agregado | `evidencias/f3/workers_e2e.log` |
 | AC6 | CPU/mem/conexões/locks/WAL | **PARCIAL** — memória por serviço (53 MiB/worker), WAL 2,4 KB por evento, esperas de lock amostradas 1/s | `evidencias/f3/docker_stats.txt`, `f1/report.md`, `f5/db_s3d.json` |
-| AC7 | snapshot de catálogo ≤ 5 s, versão preservada, rollback | **NOT RUN** — refresh de 2 s implementado, mas nenhuma troca de versão foi exercitada | — |
+| AC7 | snapshot de catálogo ≤ 5 s, versão preservada, rollback | **PASS** — 3 snapshots (v3/v4/v5) no meio da carga: troca observada em 1,09 s, rollback em 1,03 s sem rebuild; 1.200 decisões, 1.200 resultados, zero efeito duplicado. Rodada 1 reprovou e revelou `config_version` hardcoded em `1` (corrigido) | `evidencias/f5/ac7.json` |
 | AC8 | 3 rodadas, mediana e amplitude | **PASS** — gate F1 com 3 rodadas por tamanho; T2 em S3D com 4 rodadas | `evidencias/f1/bench_write.csv`, `relatorio-final.md` §3 |
 | AC9 | batch ≥ 210 registros/s sob concorrência | **PASS** — lote sustentou 3.397–6.774 rec/s com online ativo (piso exigido 210) | `evidencias/f4/s3*.json` |
 | AC10 | falha isolada não para os outros handlers | **PARCIAL** — worker de `aggregate_window` morreu no start e os outros 4 seguiram processando; não houve teste de falha em execução | `evidencias/f3/report.md` |
